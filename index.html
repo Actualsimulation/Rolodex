@@ -1,65 +1,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anniversaires</title>
-<style>
-:root{--bg:#faf8f4;--fg:#1d1b18;--mut:#736d63;--card:#fff;--line:#e6e1d8;--acc:#c2410c}
-@media(prefers-color-scheme:dark){:root{--bg:#16140f;--fg:#f1ece2;--mut:#9a9385;--card:#201d17;--line:#332f26;--acc:#fb923c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px}
-h1{font-size:1.5rem;margin:0 0 12px}h2{font-size:1.1rem;margin:24px 0 8px}
-.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.row.dead{opacity:.8}
-.warn{color:#b91c1c;font-size:.85rem;font-weight:600;margin-left:6px}.name{font-weight:600}.mut{color:var(--mut);font-size:.92rem}
-.age{font-variant-numeric:tabular-nums;font-size:.95rem}.soon{color:var(--acc);font-weight:600}
-input,button,select,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
-button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
-form .w{grid-column:1/-1}details{margin:12px 0}.x{border:0;background:none;color:var(--mut)}
-.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);max-width:420px;width:92%}
-dialog textarea,dialog input,dialog select{width:100%;margin-top:8px}dialog input[type=checkbox]{width:auto}dialog{max-height:90vh;overflow:auto}
-html[data-theme=clair]{--bg:#faf8f4;--fg:#1d1b18;--mut:#736d63;--card:#fff;--line:#e6e1d8;--acc:#c2410c}
-html[data-theme=sombre]{--bg:#16140f;--fg:#f1ece2;--mut:#9a9385;--card:#201d17;--line:#332f26;--acc:#fb923c}
-html[data-theme=ocean]{--bg:#f0f7fa;--fg:#0f2a35;--mut:#53707e;--card:#fff;--line:#d3e4ec;--acc:#0e7490}
-html[data-theme=foret]{--bg:#f3f6f1;--fg:#1b2a1f;--mut:#5d7062;--card:#fff;--line:#d9e3d6;--acc:#2f7d4f}
-html[data-theme=prune]{--bg:#1b1424;--fg:#f0e8f7;--mut:#a894bd;--card:#261c33;--line:#3a2c4d;--acc:#e879f9}
-html[data-theme=matrix]{--bg:#000;--fg:#00ff41;--mut:#0a9a2e;--card:#021207;--line:#0b4d1a;--acc:#00ff41}
-html[data-theme=ambre]{--bg:#120c00;--fg:#ffb000;--mut:#af7700;--card:#1c1200;--line:#4d3300;--acc:#ffcc33}
-html[data-theme=matrix] body,html[data-theme=ambre] body{font-family:ui-monospace,Menlo,Consolas,monospace}
-html[data-theme=minuit]{--bg:#0b1020;--fg:#e6ecff;--mut:#8793b8;--card:#131a30;--line:#232c4d;--acc:#38bdf8}
-html[data-theme=sakura]{--bg:#fff5f7;--fg:#3a1f2b;--mut:#8d6071;--card:#fff;--line:#f3d3dc;--acc:#db2777}
-html[data-theme=cafe]{--bg:#f5ede3;--fg:#2b1d14;--mut:#7b6250;--card:#fffaf3;--line:#e3d3c1;--acc:#8b4513}
-html[data-theme=multi]{--bg:#fffdf8;--fg:#231f1a;--mut:#7a7061;--card:#fff;--line:#eadfcc;--acc:#6366f1}
-html[data-theme=multi] h1{background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#06b6d4,#6366f1,#d946ef);-webkit-background-clip:text;background-clip:text;color:transparent}
-html[data-theme=multi] .row{border-left-width:6px}
-html[data-theme=multi] .row:nth-child(6n+1){border-left-color:#ef4444}
-html[data-theme=multi] .row:nth-child(6n+2){border-left-color:#f59e0b}
-html[data-theme=multi] .row:nth-child(6n+3){border-left-color:#22c55e}
-html[data-theme=multi] .row:nth-child(6n+4){border-left-color:#06b6d4}
-html[data-theme=multi] .row:nth-child(6n+5){border-left-color:#6366f1}
-html[data-theme=multi] .row:nth-child(6n+6){border-left-color:#d946ef}
-button.x{padding:8px 10px}
-.big{font-size:1.15rem}
-.hero{font-size:1.05rem;font-weight:600}
-.pill{background:var(--acc);color:var(--card);border-radius:999px;padding:2px 12px;display:inline-block}
-.row.today{border:2px solid var(--acc)}
-.grp{position:sticky;top:0;z-index:2;background:var(--bg);margin:0;padding:12px 0 4px;font-size:.95rem;color:var(--mut)}
-button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
-.ch{text-align:center;font-size:12px}
-.cd{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer;background:var(--card)}
-.cd b{display:block;font-size:12px}
-.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
-@media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:44px}button.x{padding:12px 14px}}
-@media(max-width:600px){.row{flex-wrap:wrap}}
-body:not(.admin) .adm{display:none}
-body.admin .rd{display:none}
-#dlgaide{max-width:560px}dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
-#adminsec{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:20px 0}
-#adminsec>summary{cursor:pointer;font-size:1.05rem}
-</style></head><body><main>
+<title>Anniversaires</title></head><body><main>
 <h1>Anniversaires</h1>
 <div id="auth" hidden>
 <p>Connexion</p>
@@ -73,39 +15,14 @@ body.admin .rd{display:none}
 <div class="bar"><span><button id="vlist" class="on">Liste</button> <button id="vcal">Calendrier</button></span>
 <input id="qs" type="search" placeholder="Chercher un nom"></div>
 <div class="bar"><label><input type="checkbox" id="dead"> Afficher les décédés</label>
-<span><select id="theme" aria-label="Thème"></select> <button id="help">Aide</button> <button id="ask" class="rd">Contacter l’administrateur</button> <button id="ics">Exporter (.ics)</button></span></div>
+<span><select id="theme" aria-label="Thème"></select> <button id="help">Aide</button> <button id="ask" class="p">Contacter l’administrateur</button> <button id="ics">Exporter (.ics)</button></span></div>
+<p id="adminwrap" hidden><a href="admin.html">Administration</a></p>
 <div id="list"></div>
 <div id="cal" hidden></div>
-<div id="reqbox"><h2><span id="reqtitle">Mes demandes</span> <span class="mut" id="reqcount"></span></h2>
-<div id="reqs"></div></div>
-<details id="adminsec" class="adm"><summary><b>Admin</b> <span class="mut" id="admsum"></span></summary>
-<details><summary>Manuel admin</summary>
-<h3>Créer un compte famille</h3><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Dans Admin → Comptes liés, reliez le compte à sa fiche. Un compte « Pas encore relié » n’a pas de message de fête.</li><li>Dans Admin → Accès des comptes, cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol>
-<h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : nom (prénom ou surnom suffit), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
-<h3>Demandes</h3><p>Le compteur à côté d’« Admin » indique les demandes ouvertes. « pré-remplir l’ajout » remplit le formulaire, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » quand c’est réglé.</p>
-<h3>Comptes liés</h3><p>Le surnom du message de fête est celui entre guillemets dans le nom de la fiche ; sans guillemets, c’est le premier mot.</p>
-<h3>Mettre la page à jour</h3><p>GitHub → dépôt Rolodex → + → Upload files → index.html → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5.</p>
-<h3>Données alpha</h3><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</p>
-<h3>Sécurité</h3><p>La table complète n’est lisible que par vous. La famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</p></details>
-<details id="add"><summary>Ajouter une personne</summary>
-<form id="f">
-<input class="w" name="name" placeholder="Nom (prénom ou surnom suffit)" required>
-<select name="gender" aria-label="Genre"><option value="x">Genre : non précisé</option><option value="f">Femme</option><option value="m">Homme</option></select>
-<input name="birth_day" type="number" min="1" max="31" placeholder="Jour de naissance" required>
-<input name="birth_month" type="number" min="1" max="12" placeholder="Mois de naissance" required>
-<input name="birth_year" type="number" placeholder="Année de naissance (facultatif)">
-<label class="w"><input type="checkbox" name="origin" value="naissance"> Naissance (nouveau-né : l’année de naissance est requise)</label>
-<label class="w"><input type="checkbox" name="hide_age"> Masquer l’âge pour la famille</label>
-<label class="w"><input type="checkbox" name="is_deceased"> Personne décédée</label>
-<input name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
-<input name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
-<input name="death_year" type="number" placeholder="Année du décès (facultatif)">
-<button class="p w" id="save">Enregistrer</button><button type="button" class="w" id="cancel" hidden>Annuler la modification</button></form></details>
-<h2>Modifier ou supprimer</h2><input id="q" placeholder="Chercher un nom"><div id="alist"></div>
-<h2>Comptes liés</h2><div id="acc"></div>
-<h2>Accès des comptes</h2><p><select id="accu" aria-label="Compte"></select> <button id="allp" class="x">Tout cocher (toutes les personnes)</button></p><div id="accbox"></div>
-<div id="admreq"></div></details>
-<p><button class="x" id="pwbtn">Changer mon mot de passe</button> <button class="x" id="out">Se déconnecter</button></p></div>
+<h2>Mes demandes <span class="mut" id="reqcount"></span></h2>
+<div id="reqs"></div>
+<p><button class="x" id="pwbtn">Changer mon mot de passe</button> <button class="x" id="out">Se déconnecter</button></p>
+</div>
 </main>
 
 <dialog id="dlgaide"><p class="name">Manuel utilisateur</p>
@@ -114,10 +31,11 @@ body.admin .rd{display:none}
 <h3>Vos fiches</h3><p>Vous voyez les fiches qui vous ont été attribuées, et toujours la vôtre. Si une personne manque, contactez l’administrateur.</p>
 <h3>Calendrier</h3><p>Le bouton « Calendrier » affiche un mois à la fois ; les flèches changent de mois. Touchez un jour pour voir les détails.</p>
 <h3>Thèmes</h3><p>Le menu du haut change les couleurs. Votre choix reste sur cet appareil.</p>
-<h3>Exporter</h3><p>« Exporter (.ics) » télécharge un fichier à importer dans votre calendrier (Google, Apple, Outlook). Refaites l’export si la liste change.</p>
-<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Poser une question.</li></ul><p>Vos demandes et leur état (ouverte ou traitée) sont dans « Mes demandes ».</p>
+<h3>Exporter</h3><p>« Exporter (.ics) » télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
+<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Poser une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
 <h3>Âge et vie privée</h3><p>Pour certaines personnes, l’âge n’est pas affiché : c’est voulu. Les données sont stockées au Canada et ne sont visibles que par les comptes autorisés.</p>
 <p><button class="p" id="helpx">Fermer</button></p></dialog>
+
 <dialog id="dlg"><p class="name">Contacter l’administrateur</p>
 <select id="ctype"><option value="">Choisissez un sujet…</option><option value="depannage">Dépannage</option><option value="ajout">Ajouter une personne</option><option value="correction">Corriger une erreur sur la fiche d’une personne</option><option value="question">Poser une question</option></select>
 <div id="cc" hidden><select id="cperson"></select></div>
@@ -134,74 +52,41 @@ body.admin .rd{display:none}
 </div>
 <textarea id="msgtxt" rows="4" maxlength="1000" hidden></textarea>
 <p><button class="p" id="send" disabled>Envoyer</button> <button id="dlgx">Annuler</button></p></dialog>
+
 <dialog id="dlgpw"><p class="name">Nouveau mot de passe</p>
 <input id="np" type="password" placeholder="12 caractères minimum" autocomplete="new-password">
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="rolodex-commun.js"></script>
 <script>
-const SUPABASE_URL='https://hnnhxgwzdjrcmshoxqay.supabase.co', SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhubmh4Z3d6ZGpyY21zaG94cWF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxOTUzNzUsImV4cCI6MjExMDc3MTM3NX0.i85gq5dzC00VOe3gA2yPC7M_c42QQI_F3s78tdFimlU';
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-const DEFAULT_THEME='multi';
-const THEMES={auto:'Thème : auto',clair:'Clair',sombre:'Sombre',ocean:'Océan',foret:'Forêt',prune:'Prune',matrix:'Matrix',ambre:'Ambre rétro',minuit:'Minuit',sakura:'Sakura',cafe:'Café',multi:'Multicolore'};
-$('theme').innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-function setTheme(t){if(!THEMES[t])t=DEFAULT_THEME;const r=document.documentElement;t==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',t);$('theme').value=t;try{localStorage.setItem('theme',t)}catch(e){}}
-$('theme').onchange=e=>setTheme(e.target.value);
-let savedTheme;try{savedTheme=localStorage.getItem('theme')}catch(e){}
-setTheme(savedTheme||DEFAULT_THEME);
-let people=[],reqs=[],editing=null,isAdmin=false,askFor=null,uid=null,myPid=null,view='list',cal=new Date(),calSel=null;
+let people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
-const dim=(y,m)=>new Date(y,m+1,0).getDate();
-const add=(f,y,m)=>{const Y=f.getFullYear()+y,M=f.getMonth()+m;const yy=Y+Math.floor(M/12),mm=((M%12)+12)%12;
-  return new Date(yy,mm,Math.min(f.getDate(),dim(yy,mm)),f.getHours(),f.getMinutes(),f.getSeconds())};
-function diff(from,to){
-  let y=to.getFullYear()-from.getFullYear(); while(y>0&&add(from,y,0)>to)y--;
-  let m=0; while(m<11&&add(from,y,m+1)<=to)m++;
-  let s=Math.floor((to-add(from,y,m))/1000);
-  return{y,m,d:Math.floor(s/86400),t:[Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')};
-}
-const an=n=>`${n} an${n>1?'s':''}`;
-const fmt=d=>`<b class="big">${an(d.y)}</b> <span class="mut">${d.m} mois ${d.d} j</span>`;
-const DEAD={f:'Décédée',m:'Décédé',x:'Décès'};
-function nextBday(p,now){const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  let n=new Date(t.getFullYear(),p.birth_month-1,Math.min(p.birth_day,dim(t.getFullYear(),p.birth_month-1)));
-  if(n<t){const Y=t.getFullYear()+1;n=new Date(Y,p.birth_month-1,Math.min(p.birth_day,dim(Y,p.birth_month-1)))}
-  return{days:Math.round((n-t)/864e5),year:n.getFullYear(),d:n}}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dateFr=p=>new Date(2000,p.birth_month-1,p.birth_day).toLocaleDateString('fr-CA',{day:'numeric',month:'long'})+(p.birth_year!=null?' '+p.birth_year:'');
-function line(p,now){
-  const born=p.birth_year!=null?new Date(p.birth_year,p.birth_month-1,p.birth_day):null, D=DEAD[p.gender]||DEAD.x;
-  if(p.is_deceased){
-    if(born&&p.death_year!=null&&p.death_month&&p.death_day){
-      const dd=new Date(p.death_year,p.death_month-1,p.death_day), ago=diff(dd,now).y;
-      return `${D} à ${an(diff(born,dd).y)} · ${ago<1?'il y a moins d’un an':'il y a '+an(ago)}`}
-    if(born&&p.death_year!=null)return `${D} en ${p.death_year}, à environ ${an(p.death_year-p.birth_year)}`;
-    return p.death_year!=null?`${D} en ${p.death_year} (année de naissance inconnue)`:`${D} (date inconnue)`}
-  return born?fmt(diff(born,now)):(p.hide_age?'Âge non affiché':'Âge inconnu (année de naissance manquante)')}
-const visible=()=>{const q=$('qs').value.trim().toLowerCase();return people.filter(p=>($('dead').checked||!p.is_deceased)&&(!q||p.name.toLowerCase().includes(q)))};
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const nick=n=>{const m=n.match(/"([^"]+)"/);return m?m[1]:n.split(' ')[0]};
+themeSelect($('theme'));
+const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Question'};
+const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre question'};
+
+function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>($('dead').checked||!p.is_deceased)&&(!q||p.name.toLowerCase().includes(q)))}
 function render(){
-  const now=new Date(), vis=visible(), hid=$('dead').checked?0:people.filter(p=>p.is_deceased).length;
+  const now=new Date(),vis=visible(),hid=$('dead').checked?0:people.filter(p=>p.is_deceased).length;
+  const me2=myPid&&people.find(x=>x.id===myPid);
+  $('hello').innerHTML=me2&&nextBday(me2,now).days===0?`<div class="row today"><div class="hero">C’est votre fête, ${esc(nick(me2.name))} !</div></div>`:'';
   const rows=vis.map(p=>({p,n:nextBday(p,now)})).sort((a,b)=>a.n.days-b.n.days||a.p.name.localeCompare(b.p.name,'fr'));
-  const me=myPid&&people.find(x=>x.id===myPid);
-  $('hello').innerHTML=me&&nextBday(me,now).days===0?`<div class="row today"><div class="hero">C’est votre fête, ${esc(nick(me.name))} !</div></div>`:'';
   let out='',last='';
   for(const{p,n}of rows){
     const g=n.days===0?'Aujourd’hui':n.days<=7?'Cette semaine':cap(n.d.toLocaleDateString('fr-CA',n.d.getFullYear()!==now.getFullYear()?{month:'long',year:'numeric'}:{month:'long'}));
     if(g!==last){out+=`<h2 class="grp">${g}</h2>`;last=g}
-    const turns=p.birth_year!=null?n.year-p.birth_year:null, live=!p.is_deceased&&p.birth_year!=null;
+    const turns=p.birth_year!=null?n.year-p.birth_year:null;
     const when=n.days===0?'Aujourd’hui !':n.days===1?'demain':`dans ${n.days} jours`;
-    const lbl=p.is_deceased?(turns!=null?`aurait ${an(turns)}`:'')
-      :(turns!=null?(n.days===0?`a ${an(turns)}`:`aura ${an(turns)}`):(p.hide_age?'':'âge futur inconnu'));
+    const lbl=p.is_deceased?(turns!=null?`aurait ${an(turns)}`:''):(turns!=null?(n.days===0?`a ${an(turns)}`:`aura ${an(turns)}`):(p.hide_age?'':'âge futur inconnu'));
     out+=`<div class="row ${p.is_deceased?'dead':''}${n.days===0?' today':''}"><div>
       <div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div>
       <div class="mut">${dateFr(p)}${p.origin==='naissance'?' · naissance':''}</div>
-      <div class="age${live?' live':''}" data-pid="${p.id}">${line(p,now)}</div></div>
-      <div style="text-align:right"><div class="hero${n.days===0?' pill':n.days<=7?' soon':''}">${when}</div><div class="mut">${lbl}</div></div></div>`}
+      <div class="age">${line(p,now)}</div></div>
+      <div style="text-align:right"><div class="hero${n.days===0?' pill':n.days<=7?' soon':''}">${when}</div><div class="mut">${lbl}</div>
+      <button class="x" data-ask="${p.id}">signaler</button></div></div>`}
   $('list').innerHTML=out||'<p class="mut">Aucune personne à afficher.</p>';
-  if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (coche « Afficher les décédés »).</p>`);
+  if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (cochez « Afficher les décédés »).</p>`);
   if(view==='cal')renderCal();
 }
 function renderCal(){
@@ -214,105 +99,59 @@ function renderCal(){
   $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`}
 function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');render()}
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');
-$('qs').oninput=render;
+$('qs').oninput=render;$('dead').onchange=render;
 $('cal').onclick=e=>{const b=e.target.closest('button'),c=e.target.closest('[data-day]');
   if(b&&b.id==='cprev'){cal.setMonth(cal.getMonth()-1);calSel=null}else if(b&&b.id==='cnext'){cal.setMonth(cal.getMonth()+1);calSel=null}else if(c)calSel=+c.dataset.day;else return;renderCal()};
-let lastDay=new Date().toDateString();
-function tick(){const n=new Date();if(n.toDateString()!==lastDay){lastDay=n.toDateString();render();return}}
-async function loadAcc(){const a=await sb.rpc('liste_comptes'),b=await sb.from('profils').select('*');if(a.error)return;
-  const m={};(b.data||[]).forEach(x=>m[x.user_id]=x.person_id);
-  const opts='<option value="">— aucune fiche —</option>'+[...people].sort((x,y)=>x.name.localeCompare(y.name,'fr')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
-  $('acc').innerHTML=a.data.map(u=>`<div class="row"><div class="name">${esc(u.pseudo)} ${m[u.user_id]?'':'<span class="warn">Pas encore relié</span>'}</div><select data-acc="${u.user_id}">${m[u.user_id]?opts.replace(`value="${m[u.user_id]}"`,`value="${m[u.user_id]}" selected`):opts}</select></div>`).join('')||'<p class="mut">Aucun compte.</p>'}
-$('acc').onchange=async e=>{const u=e.target.dataset.acc;if(!u)return;const{error}=await sb.from('profils').upsert({user_id:u,person_id:e.target.value||null});if(error)alert(error.message)};
-let fam=[],pf=[],pa=[],accSel=null;
-async function loadAccess(){
-  const a=await sb.rpc('liste_comptes');if(a.error)return;
-  const f=await sb.from('familles').select('*').order('ordre');fam=f.data||[];
-  const q=await sb.from('person_familles').select('*');pf=q.data||[];
-  $('accu').innerHTML='<option value="">— choisissez un compte —</option>'+a.data.map(u=>`<option value="${u.user_id}">${esc(u.pseudo)}</option>`).join('');
-  if(accSel)$('accu').value=accSel;
-  await loadPA()}
-async function loadPA(){accSel=$('accu').value||null;
-  if(!accSel){pa=[];return renderAccess()}
-  const r=await sb.from('person_access').select('person_id').eq('user_id',accSel);
-  pa=(r.data||[]).map(x=>x.person_id);renderAccess()}
-function renderAccess(){
-  if(!accSel){$('accbox').innerHTML='<p class="mut">Choisissez un compte.</p>';return}
-  const btns=fam.map(f=>`<button class="x" data-fam="${f.id}">${esc(f.nom)}</button>`).join(' ');
-  const list=[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<label style="display:block;padding:4px 0"><input type="checkbox" data-pa="${p.id}" ${pa.includes(p.id)?'checked':''}> ${esc(p.name)}${p.is_deceased?' †':''}</label>`).join('');
-  $('accbox').innerHTML=`<p>${btns}</p>${list}`}
-async function setPA(ids,on){
-  if(!accSel||!ids.length)return;
-  if(on){const{error}=await sb.from('person_access').upsert(ids.map(id=>({user_id:accSel,person_id:id})));if(error)return alert(error.message)}
-  else{const{error}=await sb.from('person_access').delete().eq('user_id',accSel).in('person_id',ids);if(error)return alert(error.message)}
-  pa=on?[...new Set([...pa,...ids])]:pa.filter(x=>!ids.includes(x));renderAccess()}
-$('accu').onchange=loadPA;
-$('accbox').onchange=e=>{const id=e.target.dataset.pa;if(id)setPA([id],e.target.checked)};
-$('accbox').onclick=e=>{const f=e.target.dataset.fam;if(!f)return;
-  const ids=pf.filter(x=>x.famille_id===f).map(x=>x.person_id);setPA(ids,!ids.every(i=>pa.includes(i)))};
-$('allp').onclick=()=>{const ids=people.map(p=>p.id);setPA(ids,!ids.every(i=>pa.includes(i)))};
-function renderAdmin(){const q=$('q').value.trim().toLowerCase();
-  $('alist').innerHTML=[...people].filter(p=>!q||p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<div class="row"><div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
-$('q').oninput=renderAdmin;
-function detailsLine(r){const d=r.details;if(r.type!=='ajout'||!d)return '';
-  return `<div class="mut">${esc(d.name||'')} · ${esc(d.birth_day)}/${esc(d.birth_month)}${d.birth_year?'/'+esc(d.birth_year):''}${d.is_deceased?' · décédé(e)':''}</div>`}
+
 function renderReqs(){
   const open=reqs.filter(r=>r.status==='ouverte').length;
-  $('admsum').textContent=open?`· ${open} demande${open>1?'s':''} ouverte${open>1?'s':''}`:'';
-  $('reqtitle').textContent=isAdmin?'Demandes de la famille':'Mes demandes';
   $('reqcount').textContent=reqs.length?`(${open} ouverte${open>1?'s':''})`:'';
   $('reqs').innerHTML=reqs.map(r=>`<div class="row"><div>
-    <div class="name">${esc(TYPES[r.type]||'Demande')}${r.person_name?' · '+esc(r.person_name):''}${isAdmin?` <span class="mut">· ${esc(r.author||'')}</span>`:''}</div>
-    <div>${esc(r.message)}</div>${detailsLine(r)}
+    <div class="name">${esc(TYPES[r.type]||'Demande')}${r.person_name?' · '+esc(r.person_name):''}</div>
+    <div>${esc(r.message)}</div>
     <div class="mut">${new Date(r.created_at).toLocaleString('fr-CA')} · ${r.status==='ouverte'?'ouverte':'traitée'}</div></div>
-    <div style="text-align:right">${isAdmin&&r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${isAdmin&&r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${isAdmin&&r.status==='ouverte'?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`).join('')
-    ||'<p class="mut">Aucune demande.</p>'}
+    <div style="text-align:right"><button class="x" data-delreq="${r.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Aucune demande.</p>'}
 async function load(){
-  const a=await sb.rpc('liste_personnes');if(a.error)return alert(a.error.message);people=a.data;const c=await sb.from('profils').select('person_id').eq('user_id',uid).maybeSingle();myPid=c.data?c.data.person_id:null;render();renderAdmin();if(isAdmin){loadAcc();loadAccess()}
+  const a=await sb.rpc('liste_personnes');if(a.error)return alert(a.error.message);people=a.data;
+  const c=await sb.from('profils').select('person_id').eq('user_id',me.uid).maybeSingle();myPid=c.data?c.data.person_id:null;
+  render();
   const b=await sb.from('demandes').select('*').order('created_at',{ascending:false});if(!b.error){reqs=b.data;renderReqs()}}
-async function show(sess){
-  $('auth').hidden=!!sess;$('app').hidden=!sess;
-  if(!sess){isAdmin=false;document.body.classList.remove('admin');return}
-  uid=sess.user.id;const{data}=await sb.from('admins').select('user_id');
-  isAdmin=!!(data&&data.length);document.body.classList.toggle('admin',isAdmin);
-  if(isAdmin)$('admreq').appendChild($('reqbox'));else $('app').insertBefore($('reqbox'),$('pwbtn').parentNode);load()}
-sb.auth.getSession().then(({data})=>show(data.session));
-sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>show(s),0));
+async function show(){
+  me=await who();$('auth').hidden=!!me.session;$('app').hidden=!me.session;$('adminwrap').hidden=!me.isAdmin;
+  if(me.session)load()}
+sb.auth.getSession().then(show);
+sb.auth.onAuthStateChange((_,s)=>setTimeout(show,0));
+setInterval(()=>{const n=new Date().toDateString();if(n!==lastDay){lastDay=n;render()}},60000);
 
-const toEmail=v=>{v=v.trim().toLowerCase();return v.includes('@')?v:v+'@rolodex.invalid'};
+const chkLogin=()=>{$('login').disabled=!$('email').value.trim()||!$('pw').value};
 let cool=false;
-const okMail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim());
-function chk(){$('magic').disabled=cool||!okMail($('email').value);$('login').disabled=!$('email').value.trim()||!$('pw').value}
-$('email').oninput=$('pw').oninput=$('email').onchange=$('pw').onchange=chk;chk();
+function chkMagic(){$('magic').disabled=cool||!okMail($('email').value)}
+$('email').oninput=$('pw').oninput=()=>{chkLogin();chkMagic()};chkLogin();chkMagic();
 $('login').onclick=async()=>{$('msg').textContent='…';
   const{error}=await sb.auth.signInWithPassword({email:toEmail($('email').value),password:$('pw').value});
   $('msg').textContent=error?'Connexion refusée : vérifiez l’identifiant et le mot de passe.':''};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('login').click()};
-$('magic').onclick=async()=>{cool=true;chk();setTimeout(()=>{cool=false;chk()},30000);
+$('magic').onclick=async()=>{cool=true;chkMagic();setTimeout(()=>{cool=false;chkMagic()},30000);
   const{error}=await sb.auth.signInWithOtp({email:toEmail($('email').value),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
   $('msg').textContent=error?error.message:'Vérifiez vos courriels.'};
 $('out').onclick=()=>sb.auth.signOut();
-$('dead').onchange=render;
-$('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
-
 $('pwbtn').onclick=()=>{$('np').value='';$('dlgpw').showModal()};
 $('pwx').onclick=()=>$('dlgpw').close();
 $('pwok').onclick=async()=>{const v=$('np').value;if(v.length<12)return alert('12 caractères minimum.');
   const{error}=await sb.auth.updateUser({password:v});if(error)return alert(error.message);$('dlgpw').close();alert('Mot de passe changé.')};
+$('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
 
-const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Question'};
-const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre question'};
+function toggleFields(){const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
 function chkAsk(){const t=$('ctype').value;let ok=!!t;
   if(t==='correction')ok=!!$('cperson').value&&!!$('msgtxt').value.trim();
   else if(t==='ajout')ok=!!$('a_name').value.trim()&&!!$('a_bd').value&&!!$('a_bm').value;
   else if(t)ok=!!$('msgtxt').value.trim();
   $('send').disabled=!ok}
-function onType(){const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
 $('ask').onclick=()=>{$('ctype').value='';$('msgtxt').value='';
   $('cperson').innerHTML='<option value="">Choisissez une fiche…</option>'+[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
   for(const el of $('ca').querySelectorAll('input,select')){if(el.type==='checkbox')el.checked=false;else el.value=el.id==='a_gender'?'x':''}
-  onType();$('dlg').showModal()};
-$('ctype').onchange=onType;
+  toggleFields();$('dlg').showModal()};
+$('ctype').onchange=toggleFields;
 $('dlg').oninput=chkAsk;$('dlg').onchange=chkAsk;
 $('dlgx').onclick=()=>$('dlg').close();
 $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),o={type:t,message:m};
@@ -322,29 +161,11 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
     if(!m)o.message='Ajout de '+o.details.name}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
-function stopEdit(){editing=null;$('f').reset();$('save').textContent='Enregistrer';$('cancel').hidden=true}
-$('cancel').onclick=stopEdit;
-function startEdit(p){editing=p.id;
-  for(const el of $('f').elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
-  $('save').textContent='Mettre à jour';$('cancel').hidden=false;$('adminsec').open=true;$('add').open=true;$('f').scrollIntoView({behavior:'smooth'})}
-$('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
-  for(const[k,v]of f.entries())o[k]=v===''?null:(k==='name'||k==='gender'||k==='origin'?v:+v);
-  o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');o.origin=f.get('origin')||null;
-  if(o.origin==='naissance'&&o.birth_year==null)return alert('Une naissance a besoin d’une année de naissance.');
-  const q=editing?sb.from('people').update(o).eq('id',editing):sb.from('people').insert(o);
-  const{error}=await q;if(error)return alert(error.message);stopEdit();load()};
-
-const onList=async e=>{const t=e.target.dataset;
-  if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
-  if(t.id&&confirm('Supprimer cette personne ?')){await sb.from('people').delete().eq('id',t.id);load()}};
-$('list').onclick=onList;$('alist').onclick=onList;
-$('reqs').onclick=async e=>{const t=e.target.dataset;
-  if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};stopEdit();
-    for(const el of $('f').elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
-    $('adminsec').open=true;$('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
-  if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p)startEdit(p);else alert('Fiche introuvable (déjà supprimée ?).');return}
-  if(t.done){await sb.from('demandes').update({status:'traitee'}).eq('id',t.done);load()}
-  if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);load()}};
+$('list').onclick=e=>{const id=e.target.dataset.ask;if(id){const p=people.find(x=>x.id===id);askFor=p;
+  $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(p.name)}</option>`;$('cperson').value=p.id;
+  $('msgtxt').value='';toggleFields();$('dlg').showModal()}};
+$('reqs').onclick=async e=>{const d=e.target.dataset.delreq;
+  if(d&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',d);load()}};
 
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
@@ -358,5 +179,4 @@ $('ics').onclick=()=>{
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//anniversaires//FR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));
   a.download='anniversaires.ics';document.body.appendChild(a);a.click();a.remove()};
-setInterval(tick,60000);
 </script></body></html>
