@@ -114,6 +114,7 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .titre-fete{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .date-fete{font-weight:800;font-size:1.18rem;line-height:1.15;color:var(--fg)}
 .decompte,.mention{font-size:.86rem;font-weight:600;color:var(--mut)}
+.pastille-demain{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--acc);color:var(--card);font-weight:800;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
 .mention.auj{background:var(--today-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:1.24rem;letter-spacing:.04em;text-transform:uppercase;line-height:1.15;margin-top:2px}
 .verso-gauche{width:220px;flex:0 0 220px;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 .age-detaille,.deces-info{font-size:.85rem;font-weight:600;color:var(--mut);line-height:1.25}

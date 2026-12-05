@@ -32,7 +32,7 @@
 
 <dialog id="dlgaide"><p class="name">Manuel utilisateur</p>
 <h3>Se connecter</h3><p>Entrez l’identifiant et le mot de passe reçus. Vous pouvez changer votre mot de passe en bas de la page (12 caractères minimum).</p>
-<h3>La liste</h3><p>Chaque personne a une fiche. Elles sont triées par prochaine fête et regroupées par mois ; les titres restent en haut pendant que vous défilez. Touchez une fiche pour la retourner et voir plus de détails (âge précis, famille principale). La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
+<h3>La liste</h3><p>Chaque personne a une fiche. Elles sont triées par prochaine fête et regroupées par mois ; les titres restent en haut pendant que vous défilez. Touchez une fiche pour la retourner et voir plus de détails (âge précis, groupe principal). La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
 <h3>Vos fiches</h3><p>Vous voyez les fiches qui vous ont été attribuées, et toujours la vôtre. Si une personne manque, contactez l’administrateur.</p>
 <h3>Calendrier</h3><p>Le bouton « Calendrier » affiche un mois à la fois ; les flèches changent de mois. Touchez un jour pour voir les détails.</p>
 <h3>Thème</h3><p>Le menu « Apparence », en bas de la page, choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
@@ -93,7 +93,7 @@ function tuile(p,n,now){
   if(p.is_deceased){age=DEAD[p.gender]||DEAD.x;neutre=true}
   else if(born)age=an(diff(new Date(p.birth_year,p.birth_month-1,p.birth_day),now).y);
   else{age='—';neutre=true}
-  const decompte=today?'':`<div class="decompte">${n.days===1?'Demain':`Dans ${n.days} jours`}</div>`;
+  const decompte=today?'':`<div class="decompte">${n.days===1?'<span class="pastille-demain">Demain</span>':`Dans ${n.days} jours`}</div>`;
   const mention=today?'<div class="mention auj">AUJOURD’HUI !</div>':(p.is_deceased&&turns!=null?`<div class="mention">Aurait eu ${an(turns)}</div>`:'');
   const deces=p.is_deceased?(p.death_month&&p.death_day?`Décès : ${dFr(p.death_day,p.death_month,p.death_year)}`:(p.death_year!=null?`Décès : ${p.death_year}`:'')):'';
   return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
@@ -109,7 +109,7 @@ function tuile(p,n,now){
       <div class="sep-droite"></div>
       <div class="verso-droite"><div class="verso-entete-bloc"><div class="entete-verso"><span class="nom">${esc(nomCourt(p.name))}</span>${icM}</div>
           <div class="date-naissance-verso">${esc(dateFr(p))}</div></div>
-        <div class="bloc-famille"><span class="fam-etiquette">Famille principale</span><span class="fam-nom">${esc(p.famille_nom||'—')}</span></div></div>
+        <div class="bloc-famille"><span class="fam-etiquette">Groupe principal</span><span class="fam-nom">${esc(p.famille_nom||'—')}</span></div></div>
       <div class="bande-droite"></div></div>
   </div></div>`}
 function render(){
