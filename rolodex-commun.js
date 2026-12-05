@@ -110,7 +110,7 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .age-recto{font-size:1.65rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--fg)}
 .age-recto.neutre{color:var(--mut);font-size:1.35rem;font-weight:700}
 .sep-droite{width:1px;background:var(--line);margin:14px 0}
-.recto-droite{width:230px;flex:0 0 230px;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;text-align:right;gap:3px}
+.recto-droite{width:230px;flex:0 0 230px;padding:12px 18px 10px;display:flex;flex-direction:column;justify-content:flex-start;text-align:right;gap:3px}
 .titre-fete{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .date-fete{font-weight:800;font-size:1.18rem;line-height:1.15;color:var(--fg)}
 .decompte,.mention{font-size:.86rem;font-weight:600;color:var(--mut)}

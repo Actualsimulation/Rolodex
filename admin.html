@@ -23,9 +23,9 @@
 <label class="w"><input type="checkbox" name="origin" value="naissance"> Naissance (nouveau-né : l’année de naissance est requise)</label>
 <label class="w"><input type="checkbox" name="hide_age"> Masquer l’âge pour la famille</label>
 <label class="w"><input type="checkbox" name="is_deceased"> Personne décédée</label>
-<input name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
-<input name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
-<input name="death_year" type="number" placeholder="Année du décès (facultatif)">
+<input class="dec" name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
+<input class="dec" name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
+<input class="dec" name="death_year" type="number" placeholder="Année du décès (facultatif)">
 <button class="p w" id="save">Enregistrer</button><button type="button" class="w" id="cancel" hidden>Annuler la modification</button></form></details>
 
 <h2>Modifier ou supprimer</h2>
@@ -87,11 +87,11 @@ function renderReqs(){const open=reqs.filter(r=>r.status==='ouverte').length;
     <div>${esc(r.message)}</div>${r.type==='ajout'&&r.details?`<div class="mut">${esc(r.details.name)} · ${esc(r.details.birth_day)}/${esc(r.details.birth_month)}${r.details.birth_year?'/'+esc(r.details.birth_year):''}${r.details.is_deceased?' · décédé(e)':''}</div>`:''}
     <div class="mut">${new Date(r.created_at).toLocaleString('fr-CA')} · ${r.status==='ouverte'?'ouverte':'traitée'}</div></div>
     <div style="text-align:right">${r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${r.status==='ouverte'?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Aucune demande.</p>'}
-const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Question'};
+const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
 $('reqs').onclick=async e=>{const t=e.target.dataset;
   if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};stopEdit();
     for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
-    setFamForm(null);$('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
+    setFamForm(null);decVis();$('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
   if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p)startEdit(p);else alert('Fiche introuvable (déjà supprimée ?).');return}
   if(t.done){await sb.from('demandes').update({status:'traitee'}).eq('id',t.done);return loadAll()}
   if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}};
@@ -122,12 +122,14 @@ $('accbox').onclick=e=>{const f=e.target.dataset.fam;if(!f)return;
   const ids=pf.filter(x=>x.famille_id===f).map(x=>x.person_id);setPA(ids,!ids.every(i=>pa.includes(i)))};
 $('allp').onclick=()=>{const ids=people.map(p=>p.id);setPA(ids,!ids.every(i=>pa.includes(i)))};
 
-function stopEdit(){editing=null;$('f').reset();setFamForm(null);$('save').textContent='Enregistrer';$('cancel').hidden=true}
+function stopEdit(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer';$('cancel').hidden=true}
 $('cancel').onclick=stopEdit;
 function startEdit(p){editing=p.id;
   for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
-  setFamForm(p.id);
+  setFamForm(p.id);decVis();
   $('save').textContent='Mettre à jour';$('cancel').hidden=false;$('add').open=true;$('f').scrollIntoView({behavior:'smooth'})}
+function decVis(){const on=$('f').elements.is_deceased.checked;for(const el of $('f').querySelectorAll('.dec'))el.hidden=!on}
+$('f').elements.is_deceased.onchange=e=>{if(!e.target.checked)for(const el of $('f').querySelectorAll('.dec'))el.value='';decVis()};decVis();
 function renderFamForm(){
   const m=$('fammain'),keepM=m.value,keepS=[...$('famsec').querySelectorAll('input:checked')].map(x=>x.value);
   m.innerHTML='<option value="">Famille principale : aucune</option>'+fam.map(f=>`<option value="${f.id}">${esc(f.nom)}</option>`).join('');

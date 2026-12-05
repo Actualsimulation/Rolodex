@@ -38,12 +38,12 @@
 <h3>Thème</h3><p>Le menu « Apparence », en bas de la page, choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
 <h3>Exporter</h3><p>« Exporter (.ics) », en bas de la page, télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
 <h3>Signaler une erreur</h3><p>Au dos d’une fiche, le bouton « Signaler » ouvre un message déjà lié à cette personne.</p>
-<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Poser une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
+<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Suggestions : une idée ou une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
 <h3>Âge et vie privée</h3><p>Pour certaines personnes, l’âge n’est pas affiché : c’est voulu. Les données sont stockées au Canada et ne sont visibles que par les comptes autorisés.</p>
 <p><button class="p" id="helpx">Fermer</button></p></dialog>
 
 <dialog id="dlg"><p class="name">Contacter l’administrateur</p>
-<select id="ctype"><option value="">Choisissez un sujet…</option><option value="depannage">Dépannage</option><option value="ajout">Ajouter une personne</option><option value="correction">Corriger une erreur sur la fiche d’une personne</option><option value="question">Poser une question</option></select>
+<select id="ctype"><option value="">Choisissez un sujet…</option><option value="depannage">Dépannage</option><option value="ajout">Ajouter une personne</option><option value="correction">Corriger une erreur sur la fiche d’une personne</option><option value="question">Suggestions</option></select>
 <div id="cc" hidden><select id="cperson"></select></div>
 <div id="ca" hidden>
 <input id="a_name" placeholder="Nom (prénom ou surnom suffit)">
@@ -52,9 +52,9 @@
 <input id="a_bm" type="number" min="1" max="12" placeholder="Mois de naissance">
 <input id="a_by" type="number" placeholder="Année de naissance (facultatif)">
 <label><input type="checkbox" id="a_dec"> Personne décédée</label>
-<input id="a_dd" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
-<input id="a_dm" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
-<input id="a_dy" type="number" placeholder="Année du décès (facultatif)">
+<input class="ddec" id="a_dd" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
+<input class="ddec" id="a_dm" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
+<input class="ddec" id="a_dy" type="number" placeholder="Année du décès (facultatif)">
 </div>
 <textarea id="msgtxt" rows="4" maxlength="1000" hidden></textarea>
 <p><button class="p" id="send" disabled>Envoyer</button> <button id="dlgx">Annuler</button></p></dialog>
@@ -69,8 +69,8 @@
 let people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
 themeSelect($('theme'));
-const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Question'};
-const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre question'};
+const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
+const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre suggestion ou votre question'};
 
 function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>($('dead').checked||!p.is_deceased)&&(!q||p.name.toLowerCase().includes(q)))}
 const flipped=new Set();
@@ -173,7 +173,9 @@ $('pwok').onclick=async()=>{const v=$('np').value;if(v.length<12)return alert('1
   const{error}=await sb.auth.updateUser({password:v});if(error)return alert(error.message);$('dlgpw').close();alert('Mot de passe changé.')};
 $('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
 
-function toggleFields(){const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
+function tgDec(){for(const el of document.querySelectorAll('.ddec'))el.hidden=!$('a_dec').checked}
+$('a_dec').onchange=()=>{if(!$('a_dec').checked)for(const el of document.querySelectorAll('.ddec'))el.value='';tgDec()};
+function toggleFields(){tgDec();const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
 function chkAsk(){const t=$('ctype').value;let ok=!!t;
   if(t==='correction')ok=!!$('cperson').value&&!!$('msgtxt').value.trim();
   else if(t==='ajout')ok=!!$('a_name').value.trim()&&!!$('a_bd').value&&!!$('a_bm').value;
