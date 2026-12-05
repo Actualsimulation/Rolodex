@@ -5,10 +5,10 @@
 <h1>Anniversaires</h1>
 <div id="auth" hidden>
 <p>Connexion</p>
-<input id="email" placeholder="Identifiant ou courriel" autocomplete="username">
+<input id="email" placeholder="Identifiant" autocomplete="username">
 <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
 <button class="p" id="login">Se connecter</button>
-<p><button class="x" id="magic">Recevoir un lien magique par courriel</button></p><p id="msg" class="mut"></p></div>
+<p id="msg" class="mut"></p><p class="mut">Besoin d’aide ? Contactez l’administrateur.</p></div>
 
 <div id="app" hidden>
 <div id="hello"></div>
@@ -161,16 +161,11 @@ sb.auth.onAuthStateChange((_,s)=>setTimeout(show,0));
 setInterval(()=>{const n=new Date().toDateString();if(n!==lastDay){lastDay=n;render()}},60000);
 
 const chkLogin=()=>{$('login').disabled=!$('email').value.trim()||!$('pw').value};
-let cool=false;
-function chkMagic(){$('magic').disabled=cool||!okMail($('email').value)}
-$('email').oninput=$('pw').oninput=()=>{chkLogin();chkMagic()};chkLogin();chkMagic();
+$('email').oninput=$('pw').oninput=chkLogin;chkLogin();
 $('login').onclick=async()=>{$('msg').textContent='…';
   const{error}=await sb.auth.signInWithPassword({email:toEmail($('email').value),password:$('pw').value});
   $('msg').textContent=error?'Connexion refusée : vérifiez l’identifiant et le mot de passe.':''};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('login').click()};
-$('magic').onclick=async()=>{cool=true;chkMagic();setTimeout(()=>{cool=false;chkMagic()},30000);
-  const{error}=await sb.auth.signInWithOtp({email:toEmail($('email').value),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});
-  $('msg').textContent=error?error.message:'Vérifiez vos courriels.'};
 $('out').onclick=()=>sb.auth.signOut();
 $('pwbtn').onclick=()=>{$('np').value='';$('dlgpw').showModal()};
 $('pwx').onclick=()=>$('dlgpw').close();
