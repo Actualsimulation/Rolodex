@@ -27,11 +27,12 @@
 
 <dialog id="dlgaide"><p class="name">Manuel utilisateur</p>
 <h3>Se connecter</h3><p>Entrez l’identifiant et le mot de passe reçus. Vous pouvez changer votre mot de passe en bas de la page (12 caractères minimum).</p>
-<h3>La liste</h3><p>Elle est triée par prochaine fête. Les titres restent en haut pendant que vous défilez. La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
+<h3>La liste</h3><p>Chaque personne a une fiche. Elles sont triées par prochaine fête et regroupées par mois ; les titres restent en haut pendant que vous défilez. Touchez une fiche pour la retourner et voir plus de détails (âge précis, famille principale). La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
 <h3>Vos fiches</h3><p>Vous voyez les fiches qui vous ont été attribuées, et toujours la vôtre. Si une personne manque, contactez l’administrateur.</p>
 <h3>Calendrier</h3><p>Le bouton « Calendrier » affiche un mois à la fois ; les flèches changent de mois. Touchez un jour pour voir les détails.</p>
-<h3>Thèmes</h3><p>Le menu du haut change les couleurs. Votre choix reste sur cet appareil.</p>
+<h3>Thème</h3><p>Le menu du haut choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
 <h3>Exporter</h3><p>« Exporter (.ics) » télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
+<h3>Signaler une erreur</h3><p>Au dos d’une fiche, le bouton « Signaler » ouvre un message déjà lié à cette personne.</p>
 <h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Poser une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
 <h3>Âge et vie privée</h3><p>Pour certaines personnes, l’âge n’est pas affiché : c’est voulu. Les données sont stockées au Canada et ne sont visibles que par les comptes autorisés.</p>
 <p><button class="p" id="helpx">Fermer</button></p></dialog>
@@ -67,6 +68,45 @@ const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Cor
 const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre question'};
 
 function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>($('dead').checked||!p.is_deceased)&&(!q||p.name.toLowerCase().includes(q)))}
+const flipped=new Set();
+const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+function ageVerso(p,now){
+  if(p.birth_year==null)return'—';
+  const born=new Date(p.birth_year,p.birth_month-1,p.birth_day);
+  if(p.is_deceased){
+    if(p.death_year==null)return'—';
+    const D=p.gender==='f'?'lorsqu’elle est décédée':p.gender==='m'?'lorsqu’il est décédé':'à son décès';
+    if(p.death_month&&p.death_day)return`Avait ${an(diff(born,new Date(p.death_year,p.death_month-1,p.death_day)).y)} ${D}`;
+    return`Avait environ ${an(p.death_year-p.birth_year)} ${D}`}
+  const a=diff(born,now);return`${an(a.y)}, ${a.m} mois, ${a.d} ${a.d>1?'jours':'jour'}`}
+function tuile(p,n,now){
+  const today=n.days===0,born=p.birth_year!=null,turns=born?n.year-p.birth_year:null;
+  const fam=colOk(p.couleur)?p.couleur:'var(--fam-defaut)';
+  const ic=p.icone?`<span class="icone" aria-hidden="true">${esc(p.icone)}</span><span class="barre-v"></span>`:'';
+  const icM=p.icone?`<span class="barre-v"></span><span class="icone icone-miroir" aria-hidden="true">${esc(p.icone)}</span>`:'';
+  let age,neutre=false;
+  if(p.is_deceased){age=DEAD[p.gender]||DEAD.x;neutre=true}
+  else if(born)age=an(diff(new Date(p.birth_year,p.birth_month-1,p.birth_day),now).y);
+  else{age='—';neutre=true}
+  const decompte=today?'':`<div class="decompte">${n.days===1?'Demain':`Dans ${n.days} jours`}</div>`;
+  const mention=today?'<div class="mention auj">AUJOURD’HUI !</div>':(p.is_deceased&&turns!=null?`<div class="mention">Aurait eu ${an(turns)}</div>`:'');
+  const deces=p.is_deceased?(p.death_month&&p.death_day?`Décès : ${dFr(p.death_day,p.death_month,p.death_year)}`:(p.death_year!=null?`Décès : ${p.death_year}`:'')):'';
+  return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
+  <div class="tuile" style="--fam:${fam}">
+    <div class="face recto"><div class="bande-gauche"></div>
+      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom">${esc(p.name)}</span></div>
+        <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
+      <div class="sep-droite"></div>
+      <div class="recto-droite"><div class="titre-fete">Date de naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
+    <div class="face verso">
+      <div class="verso-gauche"><div class="age-detaille">${esc(ageVerso(p,now))}</div><div class="deces-info">${esc(deces)}</div>
+        <button type="button" class="btn-signaler" data-ask="${p.id}">Signaler</button></div>
+      <div class="sep-droite"></div>
+      <div class="verso-droite"><div class="verso-entete-bloc"><div class="entete-verso"><span class="nom">${esc(nomCourt(p.name))}</span>${icM}</div>
+          <div class="date-naissance-verso">${esc(dateFr(p))}</div></div>
+        <div class="bloc-famille"><span class="fam-etiquette">Famille principale</span><span class="fam-nom">${esc(p.famille_nom||'—')}</span></div></div>
+      <div class="bande-droite"></div></div>
+  </div></div>`}
 function render(){
   const now=new Date(),vis=visible(),hid=$('dead').checked?0:people.filter(p=>p.is_deceased).length;
   const me2=myPid&&people.find(x=>x.id===myPid);
@@ -74,17 +114,9 @@ function render(){
   const rows=vis.map(p=>({p,n:nextBday(p,now)})).sort((a,b)=>a.n.days-b.n.days||a.p.name.localeCompare(b.p.name,'fr'));
   let out='',last='';
   for(const{p,n}of rows){
-    const g=n.days===0?'Aujourd’hui':n.days<=7?'Cette semaine':cap(n.d.toLocaleDateString('fr-CA',n.d.getFullYear()!==now.getFullYear()?{month:'long',year:'numeric'}:{month:'long'}));
-    if(g!==last){out+=`<h2 class="grp">${g}</h2>`;last=g}
-    const turns=p.birth_year!=null?n.year-p.birth_year:null;
-    const when=n.days===0?'Aujourd’hui !':n.days===1?'demain':`dans ${n.days} jours`;
-    const lbl=p.is_deceased?(turns!=null?`aurait ${an(turns)}`:''):(turns!=null?(n.days===0?`a ${an(turns)}`:`aura ${an(turns)}`):(p.hide_age?'':'âge futur inconnu'));
-    out+=`<div class="row ${p.is_deceased?'dead':''}${n.days===0?' today':''}"><div>
-      <div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div>
-      <div class="mut">${dateFr(p)}${p.origin==='naissance'?' · naissance':''}</div>
-      <div class="age">${line(p,now)}</div></div>
-      <div style="text-align:right"><div class="hero${n.days===0?' pill':n.days<=7?' soon':''}">${when}</div><div class="mut">${lbl}</div>
-      <button class="x" data-ask="${p.id}">signaler</button></div></div>`}
+    const g=cap(n.d.toLocaleDateString('fr-CA',n.d.getFullYear()!==now.getFullYear()?{month:'long',year:'numeric'}:{month:'long'}));
+    if(g!==last){out+=`<h2 class="grp">${esc(g)}</h2>`;last=g}
+    out+=tuile(p,n,now)}
   $('list').innerHTML=out||'<p class="mut">Aucune personne à afficher.</p>';
   if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (cochez « Afficher les décédés »).</p>`);
   if(view==='cal')renderCal();
@@ -161,9 +193,13 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
     if(!m)o.message='Ajout de '+o.details.name}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
-$('list').onclick=e=>{const id=e.target.dataset.ask;if(id){const p=people.find(x=>x.id===id);askFor=p;
-  $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(p.name)}</option>`;$('cperson').value=p.id;
-  $('msgtxt').value='';toggleFields();$('dlg').showModal()}};
+function flip(w){w.classList.toggle('retournee')?flipped.add(w.dataset.id):flipped.delete(w.dataset.id)}
+$('list').onclick=e=>{const b=e.target.closest('[data-ask]');
+  if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
+    $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(p.name)}</option>`;$('cperson').value=p.id;
+    $('msgtxt').value='';toggleFields();$('dlg').showModal();return}
+  const w=e.target.closest('.tuile-wrap');if(w)flip(w)};
+$('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tuile-wrap')){e.preventDefault();flip(e.target)}};
 $('reqs').onclick=async e=>{const d=e.target.dataset.delreq;
   if(d&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',d);load()}};
 

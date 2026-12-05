@@ -13,6 +13,9 @@
 <details id="add" open><summary>Ajouter une personne</summary>
 <form id="f">
 <input class="w" name="name" placeholder="Nom (prénom ou surnom suffit)" required>
+<input name="icone" maxlength="8" placeholder="Icône (un emoji, facultatif)" aria-label="Icône">
+<select name="fam_main" id="fammain" aria-label="Famille principale"></select>
+<fieldset class="w" id="famsec" style="border:1px solid var(--line);border-radius:8px"><legend class="mut">Autres familles</legend></fieldset>
 <select name="gender" aria-label="Genre"><option value="x">Genre : non précisé</option><option value="f">Femme</option><option value="m">Homme</option></select>
 <input name="birth_day" type="number" min="1" max="31" placeholder="Jour de naissance" required>
 <input name="birth_month" type="number" min="1" max="12" placeholder="Mois de naissance" required>
@@ -28,6 +31,10 @@
 <h2>Modifier ou supprimer</h2>
 <input id="q" placeholder="Chercher un nom"><div id="alist"></div>
 
+<h2>Couleurs des familles</h2>
+<p class="mut">La couleur de la famille principale colore la fiche. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p>
+<div id="famcol"></div>
+
 <h2>Demandes <span class="mut" id="admsum"></span></h2>
 <div id="reqs"></div>
 
@@ -42,6 +49,7 @@
 <h3>Créer un compte famille</h3><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Ci-dessous, Comptes liés : reliez le compte à sa fiche. Un compte « Pas encore relié » n’a pas de message de fête.</li><li>Ci-dessous, Accès des comptes : cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol>
 <h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : nom (prénom ou surnom suffit), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
 <h3>Demandes</h3><p>Le compteur indique les demandes ouvertes. « pré-remplir l’ajout » remplit le formulaire, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » quand c’est réglé.</p>
+<h3>Icône et familles</h3><p>Dans le formulaire d’une fiche, l’icône est un emoji (facultatif) et la « famille principale » donne sa couleur à la fiche. « Autres familles » sert aux accès par famille. Les couleurs se règlent dans « Couleurs des familles ».</p>
 <h3>Message de fête</h3><p>Le surnom est celui entre guillemets dans le nom de la fiche ; sans guillemets, c’est le premier mot.</p>
 <h3>Mettre la page à jour</h3><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5.</p>
 <h3>Données alpha</h3><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</p>
@@ -64,12 +72,12 @@ async function loadAll(){
   const q=await sb.from('person_familles').select('*');pf=q.data||[];
   const c=await sb.rpc('liste_comptes');accounts=c.data||[];
   const pr=await sb.from('profils').select('*');profils=pr.data||[];
-  renderAlist();renderReqs();renderAcc();
+  renderAlist();renderReqs();renderAcc();renderFamForm();renderFamCol();
   $('accu').innerHTML='<option value="">— choisissez un compte —</option>'+accounts.map(u=>`<option value="${u.user_id}">${esc(u.pseudo)}</option>`).join('');
   if(accSel)$('accu').value=accSel;await loadPA()}
 
 function renderAlist(){const q=$('q').value.trim().toLowerCase();
-  $('alist').innerHTML=people.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
+  $('alist').innerHTML=people.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(p.name)}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
 $('q').oninput=renderAlist;
 
 function renderReqs(){const open=reqs.filter(r=>r.status==='ouverte').length;
@@ -82,8 +90,8 @@ function renderReqs(){const open=reqs.filter(r=>r.status==='ouverte').length;
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Question'};
 $('reqs').onclick=async e=>{const t=e.target.dataset;
   if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};stopEdit();
-    for(const el of $('f').elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
-    $('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
+    for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
+    setFamForm(null);$('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
   if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p)startEdit(p);else alert('Fiche introuvable (déjà supprimée ?).');return}
   if(t.done){await sb.from('demandes').update({status:'traitee'}).eq('id',t.done);return loadAll()}
   if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}};
@@ -114,17 +122,45 @@ $('accbox').onclick=e=>{const f=e.target.dataset.fam;if(!f)return;
   const ids=pf.filter(x=>x.famille_id===f).map(x=>x.person_id);setPA(ids,!ids.every(i=>pa.includes(i)))};
 $('allp').onclick=()=>{const ids=people.map(p=>p.id);setPA(ids,!ids.every(i=>pa.includes(i)))};
 
-function stopEdit(){editing=null;$('f').reset();$('save').textContent='Enregistrer';$('cancel').hidden=true}
+function stopEdit(){editing=null;$('f').reset();setFamForm(null);$('save').textContent='Enregistrer';$('cancel').hidden=true}
 $('cancel').onclick=stopEdit;
 function startEdit(p){editing=p.id;
-  for(const el of $('f').elements){if(!el.name)continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
+  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
+  setFamForm(p.id);
   $('save').textContent='Mettre à jour';$('cancel').hidden=false;$('add').open=true;$('f').scrollIntoView({behavior:'smooth'})}
+function renderFamForm(){
+  const m=$('fammain'),keepM=m.value,keepS=[...$('famsec').querySelectorAll('input:checked')].map(x=>x.value);
+  m.innerHTML='<option value="">Famille principale : aucune</option>'+fam.map(f=>`<option value="${f.id}">${esc(f.nom)}</option>`).join('');
+  $('famsec').innerHTML='<legend class="mut">Autres familles</legend>'+fam.map(f=>`<label style="display:inline-block;margin:2px 12px 2px 0"><input type="checkbox" name="fam_sec" value="${f.id}"> ${esc(f.nom)}</label>`).join('');
+  m.value=keepM;for(const c of $('famsec').querySelectorAll('input'))c.checked=keepS.includes(c.value)}
+function setFamForm(pid){
+  const mine=pid?pf.filter(x=>x.person_id===pid):[],main=mine.find(x=>x.is_primary);
+  $('fammain').value=main?main.famille_id:'';
+  for(const c of $('famsec').querySelectorAll('input'))c.checked=mine.some(x=>x.famille_id===c.value&&!x.is_primary)}
+function renderFamCol(){
+  $('famcol').innerHTML=fam.map(f=>`<div class="row"><div class="name">${esc(f.nom)} ${f.couleur?'':'<span class="mut">(aucune couleur)</span>'}</div>
+    <div><input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}" aria-label="Couleur de ${esc(f.nom)}">
+    <button class="x" data-savecol="${f.id}">enregistrer</button><button class="x" data-nocol="${f.id}">retirer</button></div></div>`).join('')||'<p class="mut">Aucune famille.</p>'}
+$('famcol').onclick=async e=>{const t=e.target.dataset,id=t.savecol||t.nocol;if(!id)return;
+  const couleur=t.savecol?$('col_'+id).value:null;
+  const{error}=await sb.from('familles').update({couleur}).eq('id',id);if(error)return alert(error.message);loadAll()};
+async function syncFam(pid,main,sec){
+  const want=[...(main?[{person_id:pid,famille_id:main,is_primary:true}]:[]),...sec.filter(x=>x&&x!==main).map(id=>({person_id:pid,famille_id:id,is_primary:false}))];
+  const cur=pf.filter(x=>x.person_id===pid),key=r=>r.famille_id+(r.is_primary?'*':'');
+  if(want.map(key).sort().join()===cur.map(key).sort().join())return true;
+  const d=await sb.from('person_familles').delete().eq('person_id',pid);if(d.error){alert(d.error.message);return false}
+  if(want.length){const i=await sb.from('person_familles').insert(want);if(i.error){alert(i.error.message);return false}}
+  return true}
 $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
-  for(const[k,v]of f.entries())o[k]=v===''?null:(k==='name'||k==='gender'||k==='origin'?v:+v);
+  for(const[k,v]of f.entries()){if(k.startsWith('fam_'))continue;o[k]=v===''?null:(k==='name'||k==='gender'||k==='origin'||k==='icone'?v:+v)}
+  if(o.icone)o.icone=o.icone.trim()||null;
   o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');o.origin=f.get('origin')||null;
   if(o.origin==='naissance'&&o.birth_year==null)return alert('Une naissance a besoin d’une année de naissance.');
-  const q=editing?sb.from('people').update(o).eq('id',editing):sb.from('people').insert(o);
-  const{error}=await q;if(error)return alert(error.message);stopEdit();loadAll()};
+  let pid=editing;
+  if(editing){const{error}=await sb.from('people').update(o).eq('id',editing);if(error)return alert(error.message)}
+  else{const{data,error}=await sb.from('people').insert(o).select('id').single();if(error)return alert(error.message);pid=data.id}
+  if(fam.length&&!(await syncFam(pid,f.get('fam_main'),f.getAll('fam_sec'))))return loadAll();
+  stopEdit();loadAll()};
 $('alist').onclick=async e=>{const t=e.target.dataset;
   if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
   if(t.id&&confirm('Supprimer cette personne ?')){await sb.from('people').delete().eq('id',t.id);loadAll()}};
