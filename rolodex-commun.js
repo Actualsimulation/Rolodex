@@ -72,6 +72,20 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
 
+/* Pied de page */
+.pied{margin:36px 0 8px;padding-top:18px;position:relative}
+.pied::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px;background:var(--rainbow);opacity:.8}
+.pied h2{margin:0 0 14px;font-size:1.05rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.pied-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pied-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pied-item[hidden]{display:none}
+.pied-item.large{grid-column:1/-1}
+.pied .etiq{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pied select,.pied button,.pied a.btn{width:100%;min-height:46px;padding:10px 12px;font-size:.95rem;font-weight:600;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);box-shadow:var(--shadow);text-align:center;text-align-last:center;cursor:pointer}
+.pied button,.pied a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.pied button:hover,.pied a.btn:hover,.pied select:hover{background:var(--btn-hover)}
+@media(max-width:560px){.pied-grille{grid-template-columns:1fr}}
+
 /* Fiches recto/verso */
 .tuile-wrap{width:100%;height:150px;perspective:1000px;cursor:pointer;margin:14px 0}
 .tuile-wrap:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
@@ -91,8 +105,9 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .icone{font-size:1.65rem;line-height:1;flex-shrink:0;display:inline-block}
 .icone-miroir{transform:scaleX(-1)}
 .barre-v{width:2px;height:24px;background:var(--line);flex-shrink:0}
-.nom{font-weight:800;font-size:1.18rem;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.age-recto{font-size:1.65rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--fam)}
+.nom{font-weight:800;font-size:1.18rem;line-height:1.15;color:var(--fg);min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.entete-verso .nom{text-align:right}
+.age-recto{font-size:1.65rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--fg)}
 .age-recto.neutre{color:var(--mut);font-size:1.35rem;font-weight:700}
 .sep-droite{width:1px;background:var(--line);margin:14px 0}
 .recto-droite{width:230px;flex:0 0 230px;padding:10px 18px;display:flex;flex-direction:column;justify-content:center;text-align:right;gap:3px}
@@ -110,13 +125,22 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .date-naissance-verso{font-size:.86rem;font-weight:600;color:var(--mut)}
 .bloc-famille{background:color-mix(in srgb,var(--fam) var(--fam-card-bg),var(--card));border:1px solid color-mix(in srgb,var(--fam) var(--fam-card-border),transparent);border-right:4px solid var(--fam);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .fam-etiquette{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.fam-nom{font-size:1.05rem;font-weight:800;color:var(--fg)}
+.fam-nom{font-size:1.05rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere}
 @media(max-width:560px){
-.recto-droite{width:148px;flex:0 0 148px;padding:10px 12px}
-.verso-gauche{width:150px;flex:0 0 150px;padding:10px 12px}
-.nom,.date-fete{font-size:1.02rem}
+main{padding:14px 12px}
+.tuile-wrap{margin:12px 0}
+.recto-gauche{padding:10px 10px 10px 12px}
+.entete-recto{gap:6px}
+.icone{font-size:1.35rem}
+.barre-v{height:20px}
+.nom{font-size:1rem;-webkit-line-clamp:3;line-clamp:3}
+.recto-droite{width:136px;flex:0 0 136px;padding:10px}
+.date-fete{font-size:1rem}
+.verso-gauche{width:140px;flex:0 0 140px;padding:10px}
+.age-detaille,.deces-info{font-size:.8rem}
+.verso-droite{padding:10px 12px}
 .age-recto{font-size:1.38rem}.age-recto.neutre{font-size:1.15rem}
-.mention.auj{font-size:1.02rem}.fam-nom{font-size:.95rem}}
+.mention.auj{font-size:.92rem}.fam-nom{font-size:.95rem}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile-wrap.aujourdhui .face{animation:none}}
 @media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:44px}button.x{padding:12px 14px}}
 `;document.head.appendChild(s)})();

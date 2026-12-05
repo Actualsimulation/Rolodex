@@ -15,13 +15,18 @@
 <div class="bar"><span><button id="vlist" class="on">Liste</button> <button id="vcal">Calendrier</button></span>
 <input id="qs" type="search" placeholder="Chercher un nom"></div>
 <div class="bar"><label><input type="checkbox" id="dead"> Afficher les décédés</label>
-<span><select id="theme" aria-label="Thème"></select> <button id="help">Aide</button> <button id="ask" class="p">Contacter l’administrateur</button> <button id="ics">Exporter (.ics)</button></span></div>
-<p id="adminwrap" hidden><a href="admin.html">Administration</a></p>
+<span><button id="help">Aide</button> <button id="ask" class="p">Contacter l’administrateur</button></span></div>
 <div id="list"></div>
 <div id="cal" hidden></div>
 <h2>Mes demandes <span class="mut" id="reqcount"></span></h2>
 <div id="reqs"></div>
-<p><button class="x" id="pwbtn">Changer mon mot de passe</button> <button class="x" id="out">Se déconnecter</button></p>
+<footer class="pied"><h2>Options</h2><div class="pied-grille">
+<div class="pied-item"><label class="etiq" for="theme">Apparence</label><select id="theme" aria-label="Thème"></select></div>
+<div class="pied-item"><span class="etiq">Calendrier</span><button id="ics" type="button">Exporter (.ics)</button></div>
+<div class="pied-item"><span class="etiq">Mon compte</span><button id="pwbtn" type="button">Changer mon mot de passe</button></div>
+<div class="pied-item"><span class="etiq">Session</span><button id="out" type="button">Se déconnecter</button></div>
+<div class="pied-item large" id="adminwrap" hidden><span class="etiq">Administration</span><a class="btn" href="admin.html">Ouvrir l’administration</a></div>
+</div></footer>
 </div>
 </main>
 
@@ -30,8 +35,8 @@
 <h3>La liste</h3><p>Chaque personne a une fiche. Elles sont triées par prochaine fête et regroupées par mois ; les titres restent en haut pendant que vous défilez. Touchez une fiche pour la retourner et voir plus de détails (âge précis, famille principale). La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
 <h3>Vos fiches</h3><p>Vous voyez les fiches qui vous ont été attribuées, et toujours la vôtre. Si une personne manque, contactez l’administrateur.</p>
 <h3>Calendrier</h3><p>Le bouton « Calendrier » affiche un mois à la fois ; les flèches changent de mois. Touchez un jour pour voir les détails.</p>
-<h3>Thème</h3><p>Le menu du haut choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
-<h3>Exporter</h3><p>« Exporter (.ics) » télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
+<h3>Thème</h3><p>Le menu « Apparence », en bas de la page, choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
+<h3>Exporter</h3><p>« Exporter (.ics) », en bas de la page, télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
 <h3>Signaler une erreur</h3><p>Au dos d’une fiche, le bouton « Signaler » ouvre un message déjà lié à cette personne.</p>
 <h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Poser une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
 <h3>Âge et vie privée</h3><p>Pour certaines personnes, l’âge n’est pas affiché : c’est voulu. Les données sont stockées au Canada et ne sont visibles que par les comptes autorisés.</p>
@@ -94,7 +99,7 @@ function tuile(p,n,now){
   return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
   <div class="tuile" style="--fam:${fam}">
     <div class="face recto"><div class="bande-gauche"></div>
-      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom">${esc(p.name)}</span></div>
+      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" title="${esc(p.name)}">${esc(p.name)}</span></div>
         <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
       <div class="sep-droite"></div>
       <div class="recto-droite"><div class="titre-fete">Date de naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
