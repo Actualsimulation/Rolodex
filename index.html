@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anniversaires</title></head><body><main>
-<h1>Anniversaires</h1>
+<div class="entete"><h1>Anniversaires</h1><button id="help" class="aide-btn" type="button" aria-label="Aide" title="Aide" hidden>?</button></div>
 <div id="auth" hidden>
 <p>Connexion</p>
 <input id="email" placeholder="Identifiant" autocomplete="username">
@@ -12,21 +12,20 @@
 
 <div id="app" hidden>
 <div id="hello"></div>
-<div class="bar"><span><button id="vlist" class="on">Liste</button> <button id="vcal">Calendrier</button></span>
-<input id="qs" type="search" placeholder="Chercher un nom"></div>
-<div class="bar"><label><input type="checkbox" id="dead"> Afficher les décédés</label>
-<span><button id="help">Aide</button> <button id="ask" class="p">Contacter l’administrateur</button></span></div>
+<div class="onglets"><button id="vlist" class="on">Liste</button><button id="vcal">Calendrier</button><button id="vopt" class="droite">Options</button></div>
+<div class="filtres" id="filtres"><input id="qs" type="search" placeholder="Chercher..." aria-label="Chercher un nom"><label class="mut" title="Afficher les décédés"><input type="checkbox" id="dead"> <span class="long">Afficher les d</span><span class="court">D</span>écédés</label></div>
 <div id="list"></div>
 <div id="cal" hidden></div>
-<h2>Mes demandes <span class="mut" id="reqcount"></span></h2>
-<div id="reqs"></div>
-<footer class="pied"><h2>Options</h2><div class="pied-grille">
+<div id="opt" class="pied" hidden><div class="pied-grille">
 <div class="pied-item"><label class="etiq" for="theme">Apparence</label><select id="theme" aria-label="Thème"></select></div>
 <div class="pied-item"><span class="etiq">Calendrier</span><button id="ics" type="button">Exporter (.ics)</button></div>
 <div class="pied-item"><span class="etiq">Mon compte</span><button id="pwbtn" type="button">Changer mon mot de passe</button></div>
 <div class="pied-item"><span class="etiq">Session</span><button id="out" type="button">Se déconnecter</button></div>
+<div class="pied-item large"><span class="etiq">Besoin d’aide ?</span><button id="ask" class="p" type="button">Contacter l’administrateur</button></div>
 <div class="pied-item large" id="adminwrap" hidden><span class="etiq">Administration</span><a class="btn" href="admin.html">Ouvrir l’administration</a></div>
-</div></footer>
+</div>
+<h2>Mes demandes <span class="mut" id="reqcount"></span></h2>
+<div id="reqs"></div></div>
 </div>
 </main>
 
@@ -35,10 +34,10 @@
 <h3>La liste</h3><p>Chaque personne a une fiche. Elles sont triées par prochaine fête et regroupées par mois ; les titres restent en haut pendant que vous défilez. Touchez une fiche pour la retourner et voir plus de détails (âge précis, groupe principal). La barre du haut cherche un nom. Les personnes décédées sont masquées : cochez « Afficher les décédés » pour les voir.</p>
 <h3>Vos fiches</h3><p>Vous voyez les fiches qui vous ont été attribuées, et toujours la vôtre. Si une personne manque, contactez l’administrateur.</p>
 <h3>Calendrier</h3><p>Le bouton « Calendrier » affiche un mois à la fois ; les flèches changent de mois. Touchez un jour pour voir les détails.</p>
-<h3>Thème</h3><p>Le menu « Apparence », en bas de la page, choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
-<h3>Exporter</h3><p>« Exporter (.ics) », en bas de la page, télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
+<h3>Thème</h3><p>Le menu « Apparence », dans l’onglet Options, choisit l’apparence : automatique (suit votre appareil), clair ou sombre. Votre choix reste sur cet appareil.</p>
+<h3>Exporter</h3><p>« Exporter (.ics) », dans l’onglet Options, télécharge un fichier à importer dans votre calendrier. Refaites l’export si la liste change.</p>
 <h3>Signaler une erreur</h3><p>Au dos d’une fiche, le bouton « Signaler » ouvre un message déjà lié à cette personne.</p>
-<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Suggestions : une idée ou une question.</li></ul><p>Vos demandes et leur état sont dans « Mes demandes ».</p>
+<h3>Contacter l’administrateur</h3><ul><li>Dépannage : quelque chose ne fonctionne pas.</li><li>Ajouter une personne : remplissez le petit formulaire.</li><li>Corriger une erreur : choisissez la fiche, puis expliquez quoi changer.</li><li>Suggestions : une idée ou une question.</li></ul><p>Vos demandes et leur état sont dans l’onglet Options, sous « Mes demandes ». Le bouton « ? » en haut à droite ouvre ce manuel.</p>
 <h3>Âge et vie privée</h3><p>Pour certaines personnes, l’âge n’est pas affiché : c’est voulu. Les données sont stockées au Canada et ne sont visibles que par les comptes autorisés.</p>
 <p><button class="p" id="helpx">Fermer</button></p></dialog>
 
@@ -47,7 +46,7 @@
 <div id="cc" hidden><select id="cperson"></select></div>
 <div id="ca" hidden>
 <input id="a_name" placeholder="Nom (prénom ou surnom suffit)">
-<select id="a_gender"><option value="x">Genre : non précisé</option><option value="f">Femme</option><option value="m">Homme</option></select>
+<select id="a_gender"><option value="x">Iel (ou non précisé)</option><option value="f">Femme</option><option value="m">Homme</option></select>
 <input id="a_bd" type="number" min="1" max="31" placeholder="Jour de naissance">
 <input id="a_bm" type="number" min="1" max="12" placeholder="Mois de naissance">
 <input id="a_by" type="number" placeholder="Année de naissance (facultatif)">
@@ -134,8 +133,8 @@ function renderCal(){
     cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span>${esc(p.name.split(' ')[0])}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
   const sel=calSel&&by[calSel]?by[calSel].map(p=>`<div class="row"><div><div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div><div class="mut">${dateFr(p)}</div></div></div>`).join(''):'';
   $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`}
-function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');render()}
-$('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');
+function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('filtres').hidden=v==='opt';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
+$('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
 $('qs').oninput=render;$('dead').onchange=render;
 $('cal').onclick=e=>{const b=e.target.closest('button'),c=e.target.closest('[data-day]');
   if(b&&b.id==='cprev'){cal.setMonth(cal.getMonth()-1);calSel=null}else if(b&&b.id==='cnext'){cal.setMonth(cal.getMonth()+1);calSel=null}else if(c)calSel=+c.dataset.day;else return;renderCal()};
@@ -154,7 +153,7 @@ async function load(){
   render();
   const b=await sb.from('demandes').select('*').order('created_at',{ascending:false});if(!b.error){reqs=b.data;renderReqs()}}
 async function show(){
-  me=await who();$('auth').hidden=!!me.session;$('app').hidden=!me.session;$('adminwrap').hidden=!me.isAdmin;
+  me=await who();$('auth').hidden=!!me.session;$('app').hidden=!me.session;$('adminwrap').hidden=!me.isAdmin;$('help').hidden=!me.session;
   if(me.session)load()}
 sb.auth.getSession().then(show);
 sb.auth.onAuthStateChange((_,s)=>setTimeout(show,0));

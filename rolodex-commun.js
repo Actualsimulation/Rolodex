@@ -46,7 +46,7 @@ const s=document.createElement('style');s.textContent=`
 :root[data-theme=dark]{${DARK}}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){${DARK}}}
 *{box-sizing:border-box}body{margin:0;background-color:var(--bg);background-image:var(--bg-image);background-attachment:fixed;min-height:100vh;color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:820px;margin:0 auto;padding:20px}
+main{max-width:820px;margin:0 auto;padding:14px 20px}
 h1{font-size:1.5rem;font-weight:800;margin:0 0 12px;display:inline-block;background:var(--title-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 h1::after{content:"";display:block;height:4px;border-radius:4px;margin-top:6px;background:var(--rainbow)}
 h2{font-size:1.1rem;margin:24px 0 8px}
@@ -62,7 +62,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button.x{border:0;background:none;color:var(--mut);padding:8px 10px}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}form .w{grid-column:1/-1}
 details{margin:12px 0}.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-h2.grp{position:sticky;top:0;z-index:2;background:var(--bg);margin:26px 0 12px;padding:12px 0 8px;font-size:1.05rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}
+h2.grp{position:sticky;top:0;z-index:2;background:var(--bg);margin:14px 0 8px;padding:8px 0 6px;font-size:1.05rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--fg)}
 h2.grp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--rainbow);opacity:.8}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);max-width:420px;width:92%;max-height:90vh;overflow:auto}
 dialog textarea,dialog input,dialog select{width:100%;margin-top:8px}dialog input[type=checkbox]{width:auto}
@@ -71,6 +71,21 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .cd{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer;background:var(--card)}
 .cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
+
+/* En-tête, onglets, filtres */
+.entete{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.entete h1{margin:0}
+.aide-btn{width:36px;height:36px;border-radius:50%;padding:0;font-weight:800;font-size:1.05rem;line-height:1;flex:0 0 auto;background:var(--card);box-shadow:var(--shadow)}
+.onglets{display:flex;gap:6px;margin:4px 0 8px}
+.onglets button{padding:7px 14px;font-weight:700;border-radius:10px}
+.onglets .droite{margin-left:auto}
+.filtres{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 4px}
+.filtres[hidden]{display:none}
+.filtres input[type=search]{flex:1 1 auto;max-width:340px;min-width:0;text-align:center}
+.filtres label{white-space:nowrap;font-size:.88rem;display:flex;align-items:center;gap:4px}
+.filtres .court{display:none}
+#opt{margin-top:6px;padding-top:4px}#opt::before{display:none}#opt h2{margin:24px 0 10px;font-size:1.05rem}
+.pied button.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
 
 /* Pied de page */
 .pied{margin:36px 0 8px;padding-top:18px;position:relative}
@@ -87,7 +102,7 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 @media(max-width:560px){.pied-grille{grid-template-columns:1fr}}
 
 /* Fiches recto/verso */
-.tuile-wrap{width:100%;height:150px;perspective:1000px;cursor:pointer;margin:14px 0}
+.tuile-wrap{width:100%;height:150px;perspective:1000px;cursor:pointer;margin:10px 0}
 .tuile-wrap:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
 .tuile{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .tuile-wrap:hover .face{box-shadow:var(--shadow-hover)}
@@ -128,8 +143,9 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .fam-etiquette{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
 .fam-nom{font-size:1.2rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere}
 @media(max-width:560px){
-main{padding:14px 12px}
-.tuile-wrap{margin:12px 0}
+main{padding:10px 12px}
+.tuile-wrap{margin:8px 0}
+.filtres .long{display:none}.filtres .court{display:inline}
 .recto-gauche{padding:10px 10px 10px 12px}
 .entete-recto{gap:6px}
 .icone{font-size:1.35rem}
