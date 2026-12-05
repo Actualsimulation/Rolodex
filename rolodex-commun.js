@@ -126,7 +126,7 @@ dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .date-naissance-verso{font-size:.86rem;font-weight:600;color:var(--mut)}
 .bloc-famille{background:color-mix(in srgb,var(--fam) var(--fam-card-bg),var(--card));border:1px solid color-mix(in srgb,var(--fam) var(--fam-card-border),transparent);border-right:4px solid var(--fam);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .fam-etiquette{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.fam-nom{font-size:1.05rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere}
+.fam-nom{font-size:1.2rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere}
 @media(max-width:560px){
 main{padding:14px 12px}
 .tuile-wrap{margin:12px 0}
@@ -141,7 +141,7 @@ main{padding:14px 12px}
 .age-detaille,.deces-info{font-size:.8rem}
 .verso-droite{padding:10px 12px}
 .age-recto{font-size:1.38rem}.age-recto.neutre{font-size:1.15rem}
-.mention.auj{font-size:.92rem}.fam-nom{font-size:.95rem}}
+.mention.auj{font-size:.92rem}.fam-nom{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile-wrap.aujourdhui .face{animation:none}}
 @media(pointer:coarse){button,select,input:not([type=checkbox]){min-height:44px}button.x{padding:12px 14px}}
 `;document.head.appendChild(s)})();
