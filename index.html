@@ -124,7 +124,7 @@ function render(){
     if(g!==last){out+=`<h2 class="grp">${esc(g)}</h2>`;last=g}
     out+=tuile(p,n,now)}
   $('list').innerHTML=out||'<p class="mut">Aucune personne à afficher.</p>';
-  if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (cochez « Afficher les décédés »).</p>`);
+  if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (touchez la tombe 🪦 dans la recherche pour les voir).</p>`);
   if(view==='cal')renderCal();
 }
 function renderCal(){

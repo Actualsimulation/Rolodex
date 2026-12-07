@@ -102,10 +102,9 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .recherche input[type=search]{width:100%;text-align:center;padding:8px 38px 8px 10px}
 .tombe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
 .tombe input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
-.tombe span{font-size:1.15rem;line-height:1;opacity:.5;filter:grayscale(1);transition:opacity .15s}
+.tombe span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid transparent;font-size:1.15rem;line-height:1;opacity:.45;filter:grayscale(1);transition:opacity .15s,background-color .15s}
 .tombe:hover span{opacity:.8}
-.tombe:has(input:checked){background:var(--btn-hover)}
-.tombe input:checked+span{opacity:1;filter:none}
+.tombe input:checked+span{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .tombe input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 #opt{margin-top:6px;padding-top:4px}#opt::before{display:none}#opt h2{margin:24px 0 10px;font-size:1.05rem}
 .pied button.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
