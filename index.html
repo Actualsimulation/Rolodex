@@ -14,20 +14,17 @@
 <div id="hello"></div>
 <div class="onglets"><button id="vlist" class="on">Liste</button><button id="vcal">Calendrier</button>
 <div class="recherche" id="rech"><input id="qs" type="search" placeholder="Chercher..." aria-label="Chercher un nom"><button class="tombe" id="tombe" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer les décédés" title="Filtrer les décédés">🪦</button>
-<div class="menu-tombe" id="mt" role="menu" hidden><button type="button" role="menuitemradio" data-m="vivants" aria-checked="true">Vivants</button><button type="button" role="menuitemradio" data-m="tous" aria-checked="false">Tous</button><button type="button" role="menuitemradio" data-m="morts" aria-checked="false">Décédés seulement</button></div></div>
+<div class="menu-tombe" id="mt" role="menu" hidden><button type="button" role="menuitemradio" data-m="vivants" aria-checked="true">Vivants</button><button type="button" role="menuitemradio" data-m="tous" aria-checked="false">Tous</button><button type="button" role="menuitemradio" data-m="morts" aria-checked="false">Décédés</button></div></div>
 <button id="vopt" class="droite">Options</button></div>
 <div id="list"></div>
 <div id="cal" hidden></div>
 <p class="lien-export" id="icswrap" hidden><button id="ics" class="lien" type="button">Exporter (.ics)</button></p>
-<div id="opt" class="pied" hidden><div class="pied-grille">
-<div class="pied-item"><label class="etiq" for="theme">Apparence</label><select id="theme" aria-label="Thème"></select></div>
-<div class="pied-item"><span class="etiq">Mon compte</span><button id="pwbtn" type="button">Changer mon mot de passe</button></div>
-<div class="pied-item"><span class="etiq">Session</span><button id="out" type="button">Se déconnecter</button></div>
-<div class="pied-item"><span class="etiq">Besoin d’aide ?</span><button id="ask" class="p" type="button">Contacter l’administrateur</button></div>
-<div class="pied-item large" id="adminwrap" hidden><span class="etiq">Administration</span><a class="btn" href="admin.html">Ouvrir l’administration</a></div>
+<div id="opt" class="reglages" hidden>
+<div><div class="titre-reg">Apparence</div><div class="carte-reg"><div class="ligne"><label for="theme">Thème</label><select id="theme" aria-label="Thème"></select></div></div></div>
+<div><div class="titre-reg">Compte</div><div class="carte-reg"><button class="ligne fleche" id="pwbtn" type="button">Changer mon mot de passe</button><button class="ligne fleche" id="out" type="button">Se déconnecter</button></div></div>
+<div><div class="titre-reg">Aide</div><div class="carte-reg"><button class="ligne fleche" id="ask" type="button">Contacter l’administrateur</button><details class="demandes"><summary class="ligne fleche">Mes demandes <span class="mut" id="reqcount"></span></summary><div id="reqs"></div></details></div></div>
+<div id="adminwrap" hidden><div class="titre-reg">Administration</div><div class="carte-reg"><a class="ligne fleche" href="admin.html">Ouvrir l’administration</a></div></div>
 </div>
-<h2>Mes demandes <span class="mut" id="reqcount"></span></h2>
-<div id="reqs"></div></div>
 </div>
 </main>
 
@@ -35,7 +32,7 @@
 <div class="aide-tete"><span class="name">Aide</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
 <div class="aide-corps">
 <details name="aide"><summary>🔑 Se connecter</summary><ul><li>Entrez l’identifiant et le mot de passe reçus.</li><li>Changer le mot de passe : onglet Options (12 caractères minimum).</li></ul></details>
-<details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête.</li><li>Touchez une fiche pour la retourner.</li><li>🪦 dans la recherche : vivants, tous ou décédés seulement.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
+<details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête.</li><li>Touchez une fiche pour la retourner.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
 <details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Touchez un jour pour voir les détails.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
 <details name="aide"><summary>⚙️ Options</summary><ul><li>Apparence : automatique, clair ou sombre.</li><li>Mot de passe, déconnexion et « Mes demandes » sont aussi ici.</li></ul></details>
 <details name="aide"><summary>✉️ Contacter l’administrateur</summary><ul><li>Dépannage : quelque chose ne marche pas.</li><li>Ajouter une personne : petit formulaire.</li><li>Corriger une fiche : dites quoi changer.</li><li>Suggestions : une idée ou une question.</li><li>Suivi : onglet Options, « Mes demandes ».</li></ul></details>

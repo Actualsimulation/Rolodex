@@ -21,7 +21,8 @@ Fiches recto/verso avec flip, thèmes auto / clair / sombre, couleurs de famille
 
 ## 3. Prêt à publier (décidé avec toi le 2026-12-07)
 
-- [x] **Filtre des décédés en petit menu** : un clic sur la tombe 🪦 ouvre trois choix (Vivants, Tous, Décédés seulement). La tombe se colore quand le filtre n'est pas sur « Vivants ».
+- [x] **Filtre des décédés en petit menu** : un clic sur la tombe 🪦 ouvre trois choix (Vivants, Tous, Décédés). La tombe se colore quand le filtre n'est pas sur « Vivants ».
+- [x] **Onglet Options en liste de réglages** (style iPhone) : cartes Apparence, Compte, Aide (contacter l'administrateur + « Mes demandes » dépliable) et Administration ; lignes avec flèche. Corrigé aussi : le petit décalage de largeur de la page (barre de défilement) et le nom du filtre (« Décédés »).
 - [x] **Export (.ics) en lien discret sous la grille de l'onglet Calendrier** (retiré de l'onglet Options). L'export suit la recherche et le filtre en cours.
 
 ---

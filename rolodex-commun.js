@@ -47,6 +47,8 @@ const s=document.createElement('style');s.textContent=`
 :root[data-theme=light]{${LIGHT}}
 :root[data-theme=dark]{${DARK}}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){${DARK}}}
+html{scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
 *{box-sizing:border-box}body{margin:0;background-color:var(--bg);background-image:var(--bg-image);background-attachment:fixed;min-height:100vh;color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:820px;margin:0 auto;padding:14px 20px}
 h1{font-size:1.5rem;font-weight:800;margin:0 0 12px;display:inline-block;background:var(--title-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -111,7 +113,20 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .lien-export{text-align:center;margin:12px 0 4px}
 button.lien{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:.9rem;padding:8px 12px}
 button.lien:hover{color:var(--fg)}
-#opt{margin-top:6px;padding-top:4px}#opt::before{display:none}#opt h2{margin:24px 0 10px;font-size:1.05rem}
+.reglages{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+.reglages[hidden]{display:none}
+.titre-reg{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 6px 6px}
+.carte-reg{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.carte-reg .ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 16px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--fg);font:inherit;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.carte-reg>.ligne+.ligne,.carte-reg>.ligne+details,.carte-reg>details+.ligne{border-top:1px solid var(--line)}
+button.ligne:hover,a.ligne:hover,summary.ligne:hover{background:var(--btn-hover)}
+.ligne.fleche::after{content:"›";color:var(--mut);font-size:1.5rem;font-weight:400;line-height:1;transition:transform .15s}
+details.demandes>summary{list-style:none}
+details.demandes>summary::-webkit-details-marker{display:none}
+details.demandes[open]>summary.ligne::after{transform:rotate(90deg)}
+details.demandes{border-top:1px solid var(--line)}
+details.demandes #reqs{padding:4px 12px 12px}
+.carte-reg select{width:auto;max-width:62%;border:0;background:var(--surface-2);padding:8px 10px;border-radius:8px;font-weight:600}
 .pied button.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
 
 /* Pied de page */
