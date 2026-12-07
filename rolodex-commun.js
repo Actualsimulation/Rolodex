@@ -100,12 +100,17 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .recherche{flex:1 1 0;min-width:0;position:relative;margin:0 4px}
 .recherche[hidden]{display:none}
 .recherche input[type=search]{width:100%;text-align:center;padding:8px 38px 8px 10px}
-.tombe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
-.tombe input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
-.tombe span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid transparent;font-size:1.15rem;line-height:1;opacity:.45;filter:grayscale(1);transition:opacity .15s,background-color .15s}
-.tombe:hover span{opacity:.8}
-.tombe input:checked+span{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.tombe input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.tombe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;font-size:1.15rem;line-height:1;opacity:.45;filter:grayscale(1);cursor:pointer;transition:opacity .15s,background-color .15s}
+.tombe:hover{opacity:.8}
+.tombe.actif{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.menu-tombe{position:absolute;right:0;top:calc(100% + 6px);z-index:6;min-width:190px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-hover)}
+.menu-tombe button{display:block;width:100%;text-align:left;padding:10px 12px 10px 30px;border:0;border-radius:8px;background:none;font-weight:600;position:relative}
+.menu-tombe button:hover{background:var(--btn-hover)}
+.menu-tombe button[aria-checked=true]{color:var(--acc)}
+.menu-tombe button[aria-checked=true]::before{content:"✓";position:absolute;left:10px}
+.lien-export{text-align:center;margin:12px 0 4px}
+button.lien{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:.9rem;padding:8px 12px}
+button.lien:hover{color:var(--fg)}
 #opt{margin-top:6px;padding-top:4px}#opt::before{display:none}#opt h2{margin:24px 0 10px;font-size:1.05rem}
 .pied button.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
 

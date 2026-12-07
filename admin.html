@@ -31,7 +31,7 @@
 <h2>Modifier ou supprimer</h2>
 <input id="q" placeholder="Chercher un nom"><div id="alist"></div>
 
-<h2>Couleurs des familles</h2>
+<h2>Familles : noms et couleurs</h2>
 <p class="mut">La couleur de la famille principale colore la fiche. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p>
 <div id="famcol"></div>
 
@@ -49,7 +49,7 @@
 <h3>Créer un compte famille</h3><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Ci-dessous, Comptes liés : reliez le compte à sa fiche. Un compte « Pas encore relié » n’a pas de message de fête.</li><li>Ci-dessous, Accès des comptes : cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol>
 <h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : nom (prénom ou surnom suffit), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
 <h3>Demandes</h3><p>Le compteur indique les demandes ouvertes. « pré-remplir l’ajout » remplit le formulaire, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » quand c’est réglé.</p>
-<h3>Icône et familles</h3><p>Dans le formulaire d’une fiche, l’icône est un emoji (facultatif) et la « famille principale » donne sa couleur à la fiche. « Autres familles » sert aux accès par famille. Les couleurs se règlent dans « Couleurs des familles ».</p>
+<h3>Icône et familles</h3><p>Dans le formulaire d’une fiche, l’icône est un emoji (facultatif) et la « famille principale » donne sa couleur à la fiche. « Autres familles » sert aux accès par famille. Les noms et les couleurs se règlent dans « Familles : noms et couleurs ».</p>
 <h3>Message de fête</h3><p>Le surnom est celui entre guillemets dans le nom de la fiche ; sans guillemets, c’est le premier mot.</p>
 <h3>Mettre la page à jour</h3><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5.</p>
 <h3>Données alpha</h3><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</p>
@@ -140,12 +140,13 @@ function setFamForm(pid){
   $('fammain').value=main?main.famille_id:'';
   for(const c of $('famsec').querySelectorAll('input'))c.checked=mine.some(x=>x.famille_id===c.value&&!x.is_primary)}
 function renderFamCol(){
-  $('famcol').innerHTML=fam.map(f=>`<div class="row"><div class="name">${esc(f.nom)} ${f.couleur?'':'<span class="mut">(aucune couleur)</span>'}</div>
-    <div><input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}" aria-label="Couleur de ${esc(f.nom)}">
-    <button class="x" data-savecol="${f.id}">enregistrer</button><button class="x" data-nocol="${f.id}">retirer</button></div></div>`).join('')||'<p class="mut">Aucune famille.</p>'}
-$('famcol').onclick=async e=>{const t=e.target.dataset,id=t.savecol||t.nocol;if(!id)return;
-  const couleur=t.savecol?$('col_'+id).value:null;
-  const{error}=await sb.from('familles').update({couleur}).eq('id',id);if(error)return alert(error.message);loadAll()};
+  $('famcol').innerHTML=fam.map(f=>`<div class="row" style="align-items:center"><input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40" aria-label="Nom de la famille" style="flex:1;min-width:0">
+    <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}" aria-label="Couleur de ${esc(f.nom)}">
+    <button class="x" data-save="${f.id}">enregistrer</button><button class="x" data-nocol="${f.id}">sans couleur</button></span></div>`).join('')||'<p class="mut">Aucune famille.</p>'}
+$('famcol').onclick=async e=>{const t=e.target.dataset,id=t.save||t.nocol;if(!id)return;
+  const nom=$('nom_'+id).value.trim();if(!nom)return alert('Le nom ne peut pas être vide.');
+  const upd={nom,couleur:t.save?$('col_'+id).value:null};
+  const{error}=await sb.from('familles').update(upd).eq('id',id);if(error)return alert(error.message);loadAll()};
 async function syncFam(pid,main,sec){
   const want=[...(main?[{person_id:pid,famille_id:main,is_primary:true}]:[]),...sec.filter(x=>x&&x!==main).map(id=>({person_id:pid,famille_id:id,is_primary:false}))];
   const cur=pf.filter(x=>x.person_id===pid),key=r=>r.famille_id+(r.is_primary?'*':'');
