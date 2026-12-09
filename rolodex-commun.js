@@ -45,6 +45,15 @@ function ajusterVersos(root){(root||document).querySelectorAll('.verso-droite').
     if(fs>12){fs-=0.5;fam.style.fontSize=fs+'px';moved=true}
     if(ns>12.5&&n%2===0){ns-=0.5;nom.style.fontSize=ns+'px';moved=true}
     if(!moved)break}})}
+const SONS_KEY='rolodex_sons',SON_VOL=0.4;
+function sonsActifs(){try{return localStorage.getItem(SONS_KEY)==='1'}catch(e){return false}}
+function setSons(on){try{localStorage.setItem(SONS_KEY,on?'1':'0')}catch(e){}return on}
+let _ac=null;
+function _ctx(){if(!_ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{_ac=new C()}catch(e){return null}}if(_ac.state==='suspended')_ac.resume();return _ac}
+function _ton(c,f0,f1,t0,dur,type,peak){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t0+dur*0.6);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(peak*SON_VOL,t0+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+0.02)}
+function sonJouer(nom,dir){if(!sonsActifs())return;const c=_ctx();if(!c)return;const t=c.currentTime+0.02;
+  if(nom==='tada'){_ton(c,784,784,t,0.18,'triangle',0.45);[1046.5,1318.5,1568].forEach(f=>_ton(c,f,f,t+0.16,0.7,'triangle',0.3))}
+  else _ton(c,dir>0?950:760,dir>0?430:340,t,0.08,'triangle',0.6)}
 let _rzNoms;addEventListener('resize',()=>{clearTimeout(_rzNoms);_rzNoms=setTimeout(()=>ajusterNoms(),150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajusterNoms());
 const signe=(d,m)=>{const S=[['♒','Verseau'],['♓','Poissons'],['♈','Bélier'],['♉','Taureau'],['♊','Gémeaux'],['♋','Cancer'],['♌','Lion'],['♍','Vierge'],['♎','Balance'],['♏','Scorpion'],['♐','Sagittaire'],['♑','Capricorne']],B=[20,19,21,20,21,21,23,23,23,23,22,22];
@@ -129,10 +138,9 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .tombe:hover{opacity:.8}
 .tombe.actif{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .menu-tombe{position:absolute;right:0;top:calc(100% + 6px);z-index:6;min-width:190px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-hover)}
-.menu-tombe button{display:block;width:100%;text-align:left;padding:10px 12px 10px 30px;border:0;border-radius:8px;background:none;font-weight:600;position:relative}
+.menu-tombe button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;font-weight:600}
 .menu-tombe button:hover{background:var(--btn-hover)}
 .menu-tombe button[aria-checked=true]{color:var(--acc)}
-.menu-tombe button[aria-checked=true]::before{content:"✓";position:absolute;left:10px}
 .lien-export{text-align:center;margin:12px 0 4px}
 button.lien{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:.9rem;padding:8px 12px}
 button.lien:hover{color:var(--fg)}
@@ -149,6 +157,12 @@ details.demandes>summary::-webkit-details-marker{display:none}
 details.demandes[open]>summary.ligne::after{transform:rotate(90deg)}
 details.demandes{border-top:1px solid var(--line)}
 details.demandes #reqs{padding:4px 12px 12px}
+.interrupteur{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:46px;height:28px;min-height:0;padding:0;margin:0;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--mut) 35%,var(--card));position:relative;cursor:pointer;transition:background-color .15s}
+.interrupteur::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);transition:transform .15s}
+.interrupteur:checked{background:var(--acc);border-color:var(--acc)}
+.interrupteur:checked::after{transform:translateX(18px)}
+.interrupteur:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ligne-txt small{display:block;font-weight:400;font-size:.8rem;color:var(--mut)}
 .carte-reg select{width:auto;max-width:62%;border:0;background:var(--surface-2);padding:8px 10px;border-radius:8px;font-weight:600}
 .pied button.p{background:var(--acc);color:var(--card);border-color:var(--acc)}
 
