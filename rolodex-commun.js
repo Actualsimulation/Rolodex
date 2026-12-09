@@ -216,7 +216,7 @@ details.demandes #reqs{padding:4px 12px 12px}
 .age-detaille,.deces-info{font-size:.85rem;font-weight:600;color:var(--mut);line-height:1.25}
 .btn-signaler{align-self:flex-start;padding:5px 12px;font-size:.78rem;font-weight:700;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer;transition:background .15s ease}
 .btn-signaler:hover{background:var(--btn-hover)}
-.verso-droite{flex:1;padding:10px 18px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;min-width:0;gap:6px;background:linear-gradient(270deg,color-mix(in srgb,var(--fam) var(--fam-mix-bg),transparent) 0%,transparent 58%)}
+.verso-droite{flex:1;padding:12px 18px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;min-width:0;gap:6px;background:linear-gradient(270deg,color-mix(in srgb,var(--fam) var(--fam-mix-bg),transparent) 0%,transparent 58%)}
 .verso-entete-bloc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
 .entete-verso{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;max-width:100%}
 .date-naissance-verso{font-size:.86rem;font-weight:600;color:var(--mut)}
@@ -229,12 +229,12 @@ main{padding:10px 12px}
 .onglets{gap:4px}.onglets button{padding:7px 8px;font-size:.88rem}
 .recherche{margin:0}.recherche input[type=search]{padding:7px 28px 7px 6px}
 .tombe{right:1px;width:26px}
-.recto-gauche{padding:10px 10px 10px 12px}
+.recto-gauche{padding:8px 10px 8px 12px}
 .entete-recto{gap:6px}
 .icone{font-size:1.35rem}
 .barre-v{height:20px}
 .nom{font-size:1rem;-webkit-line-clamp:3;line-clamp:3}
-.recto-droite{width:136px;flex:0 0 136px;padding:10px}
+.recto-droite{width:136px;flex:0 0 136px;padding:8px 10px}
 .date-fete{font-size:1rem}
 .verso-gauche{width:150px;flex:0 0 150px;padding:8px 10px}
 .age-detaille,.deces-info{font-size:.8rem}
