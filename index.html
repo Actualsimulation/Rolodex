@@ -102,7 +102,7 @@ function tuile(p,n,now){
       <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" data-fit title="${esc(moi?'Vous':nomAff(p))}">${esc(moi?'Vous':nomAff(p))}</span></div>
         <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
       <div class="sep-droite"></div>
-      <div class="recto-droite"><div class="titre-fete">Date de naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
+      <div class="recto-droite"><div class="titre-fete">Naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
     <div class="face verso">
       <div class="verso-gauche"><div class="verso-info"><div class="age-detaille">${esc(ageVerso(p,now))}</div><div class="deces-info">${esc(deces)}</div>${sz?`<span class="zodiaque-ligne"><span class="icone zodiaque" aria-hidden="true">${sz[0]}</span><span class="zodiaque-nom">${sz[1]}</span></span>`:''}</div>
         <button type="button" class="btn-signaler" data-ask="${p.id}">Signaler</button></div>
