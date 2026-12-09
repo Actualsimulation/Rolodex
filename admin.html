@@ -5,17 +5,20 @@
 <style>
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .top .droite{margin-left:auto;display:flex;align-items:center;gap:6px}
-#tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin:6px 0 4px}
-#tabs button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
-#tabs button.on .pastille{background:var(--card);color:var(--acc)}
+#tabs{display:flex;gap:2px;position:sticky;top:0;z-index:5;background:var(--bg);margin:6px 0 4px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;min-width:0;padding:10px 4px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;font-weight:700;font-size:.95rem}
+#tabs button.on{border-bottom-color:var(--acc)}
 .barre{display:flex;gap:8px;align-items:center;margin:8px 0}
 .barre input{flex:1;min-width:0}
 .carte{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
-.carte label.mut{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
-.carte select{max-width:100%}
+.carte label.mut{display:block;margin:6px 0}
+.carte select{width:100%;max-width:100%;min-width:0}
+.row>div{min-width:0}
+.row .name,.carte .name,.acces-liste label{overflow-wrap:anywhere}
+@media(max-width:560px){.row{flex-direction:column;align-items:stretch}.row>div:last-child{text-align:left!important;display:flex;flex-wrap:wrap;gap:4px}.row br{display:none}}
 .bloc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:0 14px}
 .bloc>summary{padding:12px 0}
-.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-bottom:14px}
+.grille{display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:14px}
 .grille input:not([type=checkbox]),.grille select,.grille textarea{width:100%;box-sizing:border-box;font:inherit}
 .grille .w{grid-column:1/-1}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -23,26 +26,26 @@
 .note-ico{margin-left:4px}
 .acces-liste label{display:block;padding:4px 0}
 </style></head><body><main>
-<div class="top"><a href="index.html">← Retour à l’appli</a>
-<span class="droite"><select id="theme" aria-label="Thème"></select><button id="manbtn" class="x" type="button" aria-label="Manuel admin" aria-expanded="false">?</button></span></div>
-<h1>Mode administrateur</h1>
+<div class="top"><a href="index.html">← Retour à l’appli</a><span class="droite"><select id="theme" aria-label="Thème"></select></span></div>
+<div class="entete"><h1>Mode administrateur</h1><button id="help" class="aide-btn" type="button" aria-label="Aide" title="Aide">?</button></div>
 
 <div id="noauth" hidden><p>Connectez-vous d’abord sur la <a href="index.html">page principale</a>.</p></div>
 <div id="denied" hidden><p>Accès réservé à l’administrateur.</p></div>
 
-<section id="man" class="carte" hidden>
-<h3>Manuel admin</h3>
-<details><summary>Demandes</summary><p>Le compteur de l’onglet indique les demandes ouvertes (il s’affiche aussi sur le bouton « Mode administrateur » de l’appli). « pré-remplir l’ajout » remplit le formulaire d’une nouvelle personne, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » range la demande dans « Demandes traitées ».</p></details>
-<details><summary>Ajouter, modifier, supprimer une personne</summary><ul><li>Onglet Personnes : « + Ajouter », ou « modifier » sur une fiche. Le formulaire a quatre blocs : Identité, Dates, Familles et affichage, Notes de l’admin.</li><li>Le prénom, le surnom et l’initiale sont obligatoires. Le jour et le mois de naissance aussi ; l’année est facultative. Le décès est facultatif.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>Les notes de l’admin sont privées : seul l’administrateur les voit. Une fiche avec une note porte un 📝 dans la liste.</li><li>L’icône est un emoji (facultatif). La « famille principale » donne sa couleur à la fiche ; « Autres familles » sert aux accès par famille.</li></ul></details>
-<details><summary>Familles</summary><p>Onglet Familles : nom et couleur de chaque famille. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p></details>
-<details><summary>Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Onglet Comptes : reliez le compte à sa fiche (un compte « Pas encore relié » n’a pas de message de fête), puis ouvrez « Accès » et cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
-<details><summary>Mettre la page à jour</summary><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois). Si le JS change, changez aussi le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</p></details>
-<details><summary>Données alpha et sécurité</summary><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer. La table complète n’est lisible que par vous ; la famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</p></details>
-</section>
+<dialog id="dlgaide">
+<div class="aide-tete"><span class="name">Aide admin</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
+<div class="aide-corps">
+<details name="aide"><summary>📨 Demandes</summary><ul><li>L’onglet Demandes devient rouge quand il y en a d’ouvertes (le bouton « Mode administrateur » de l’appli aussi).</li><li>« pré-remplir l’ajout » remplit le formulaire d’une nouvelle personne.</li><li>« ouvrir la fiche » ouvre la fiche à corriger.</li><li>« marquer traitée » la range dans « Demandes traitées ».</li></ul></details>
+<details name="aide"><summary>👤 Personnes</summary><ul><li>« + Ajouter », ou « modifier » sur une fiche : le formulaire s’ouvre dans son propre écran.</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base.</li><li>L’icône est un emoji, facultatif.</li><li>Notes de l’admin : privées, un 📝 apparaît dans la liste.</li></ul></details>
+<details name="aide"><summary>🎨 Familles</summary><ul><li>Onglet Familles : nom et couleur de chaque famille.</li><li>La « famille principale » d’une fiche lui donne sa couleur ; sans couleur, la fiche reste noire (gris clair en thème sombre).</li><li>« Autres familles » sert aux accès par famille.</li></ul></details>
+<details name="aide"><summary>🔑 Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Onglet Comptes : reliez le compte à sa fiche (sans lien, pas de message de fête).</li><li>Ouvrez « Accès » et cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
+<details name="aide"><summary>🚀 Mettre la page à jour</summary><ul><li>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main.</li><li>Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois).</li><li>Si le JS change, changez le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</li></ul></details>
+<details name="aide"><summary>🔒 Données et sécurité</summary><ul><li>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</li><li>La table complète n’est lisible que par vous ; la famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</li></ul></details>
+</div></dialog>
 
 <div id="app" hidden>
 <nav id="tabs" class="onglets" aria-label="Sections">
-<button type="button" data-tab="demandes" class="on">Demandes<span class="pastille" id="nreq" hidden></span></button>
+<button type="button" data-tab="demandes" class="on">Demandes</button>
 <button type="button" data-tab="personnes">Personnes</button>
 <button type="button" data-tab="familles">Familles</button>
 <button type="button" data-tab="comptes">Comptes</button>
@@ -102,11 +105,12 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261208f"></script>
+<script src="rolodex-commun.js?v=20261209g"></script>
 <script>
 let people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
 themeSelect($('theme'));
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
+const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 const byName=(a,b)=>nomAff(a).localeCompare(nomAff(b),'fr');
 
 /* ---------- onglets ---------- */
@@ -114,7 +118,7 @@ function showTab(t){
   for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
   for(const s of['demandes','personnes','familles','comptes'])$('t_'+s).hidden=s!==t}
 $('tabs').onclick=e=>{const t=e.target.closest('button');if(t&&t.dataset.tab)showTab(t.dataset.tab)};
-$('manbtn').onclick=()=>{const h=$('man').hidden;$('man').hidden=!h;$('manbtn').setAttribute('aria-expanded',String(h))};
+$('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
 
 /* ---------- chargement ---------- */
 async function loadAll(){
@@ -138,7 +142,7 @@ function reqRow(r){const open=r.status==='ouverte';
     <div style="text-align:right">${r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${open?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`}
 function renderReqs(){
   const open=reqs.filter(r=>r.status==='ouverte'),done=reqs.filter(r=>r.status!=='ouverte');
-  $('nreq').textContent=open.length;$('nreq').hidden=!open.length;
+  document.querySelector('[data-tab=demandes]').classList.toggle('alerte',open.length>0);
   $('ndone').textContent=done.length?`· ${done.length}`:'';
   $('reqs').innerHTML=open.map(reqRow).join('')||'<p class="mut">Aucune demande ouverte.</p>';
   $('reqs2').innerHTML=done.map(reqRow).join('')||'<p class="mut">Aucune demande traitée.</p>'}
@@ -152,8 +156,10 @@ async function reqAction(e){const t=e.target.dataset;
 $('reqs').onclick=reqAction;$('reqs2').onclick=reqAction;
 
 /* ---------- personnes ---------- */
+function famLigne(p){const x=pf.find(r=>r.person_id===p.id&&r.is_primary),f=x&&fam.find(g=>g.id===x.famille_id);
+  return f?`<div class="mut"><i class="pt" style="background:${colOk(f.couleur)?f.couleur:'var(--fam-defaut)'}"></i>${esc(f.nom)}</div>`:'<div class="mut">Aucune famille</div>'}
 function renderAlist(){const q=$('q').value.trim().toLowerCase();
-  $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}${notes[p.id]?'<span class="note-ico" title="Cette fiche a une note">📝</span>':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
+  $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}${notes[p.id]?'<span class="note-ico" title="Cette fiche a une note">📝</span>':''}</div>${famLigne(p)}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
 $('q').oninput=renderAlist;
 function openForm(title){$('plist').hidden=true;$('f').hidden=false;$('ftitle').textContent=title;window.scrollTo(0,0)}
 function closeForm(){stopEdit();$('f').hidden=true;$('plist').hidden=false}

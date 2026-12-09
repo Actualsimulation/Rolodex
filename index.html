@@ -23,7 +23,7 @@
 <div><div class="titre-reg">Apparence</div><div class="carte-reg"><div class="ligne"><label for="theme">Thème</label><select id="theme" aria-label="Thème"></select></div><div class="ligne"><label class="ligne-txt" for="sons">Sons des fiches<small>Un petit clic quand une fiche se retourne</small></label><input type="checkbox" class="interrupteur" id="sons" role="switch"></div></div></div>
 <div><div class="titre-reg">Compte</div><div class="carte-reg"><button class="ligne fleche" id="pwbtn" type="button">Changer mon mot de passe</button><button class="ligne fleche" id="out" type="button">Se déconnecter</button></div></div>
 <div><div class="titre-reg">Aide</div><div class="carte-reg"><button class="ligne fleche" id="ask" type="button">Contacter l’administrateur</button><details class="demandes"><summary class="ligne fleche">Mes demandes <span class="mut" id="reqcount"></span></summary><div id="reqs"></div></details></div></div>
-<div id="adminwrap" hidden><hr style="border:0;border-top:1px solid currentColor;opacity:.25;margin:18px 0"><a href="admin.html" id="adminlink" style="display:inline-block;padding:8px 14px;border:1px solid currentColor;border-radius:10px;font:inherit;text-decoration:none;color:inherit">MODE ADMINISTRATEUR</a></div>
+<div id="adminwrap" hidden><hr class="sep-admin"><a href="admin.html" id="adminlink" class="btn-admin">MODE ADMINISTRATEUR</a></div>
 </div>
 </div>
 </main>
@@ -32,9 +32,10 @@
 <div class="aide-tete"><span class="name">Aide</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
 <div class="aide-corps">
 <details name="aide"><summary>🔑 Se connecter</summary><ul><li>Entrez l’identifiant et le mot de passe reçus.</li><li>Changer le mot de passe : onglet Options (12 caractères minimum).</li></ul></details>
-<details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête.</li><li>Touchez une fiche pour la retourner.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
-<details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Touchez un jour pour voir les détails.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
+<details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête : prénom, surnom entre « » et initiale du nom.</li><li>Touchez une fiche pour la retourner (au dos : âge détaillé, signe du zodiaque, groupe).</li><li>Le jour de votre fête, un message vous attend.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
+<details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Les jours avec une fête sont colorés.</li><li>Touchez un jour : ses fiches s’affichent sous la grille, vous pouvez les retourner.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
 <details name="aide"><summary>⚙️ Options</summary><ul><li>Apparence : thème automatique, clair ou sombre, et sons des fiches (éteints par défaut).</li><li>Mot de passe, déconnexion et « Mes demandes » sont aussi ici.</li></ul></details>
+<details name="aide"><summary>🔊 Sons des fiches</summary><ul><li>Options → Apparence → « Sons des fiches » : un petit clic quand on retourne une fiche.</li><li>Éteint par défaut, à régler sur chaque appareil.</li></ul></details>
 <details name="aide"><summary>✉️ Contacter l’administrateur</summary><ul><li>Dépannage : quelque chose ne marche pas.</li><li>Ajouter une personne : petit formulaire.</li><li>Corriger une fiche : dites quoi changer.</li><li>Suggestions : une idée ou une question.</li><li>Suivi : onglet Options, « Mes demandes ».</li></ul></details>
 <details name="aide"><summary>⚠️ Signaler une erreur</summary><ul><li>Au dos d’une fiche, touchez « Signaler ».</li><li>Le message est déjà lié à cette personne.</li></ul></details>
 <details name="aide"><summary>🔒 Âge et vie privée</summary><ul><li>Certains âges sont masqués : c’est voulu.</li><li>Données stockées au Canada, visibles seulement par les comptes autorisés.</li></ul></details>
@@ -62,7 +63,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261208f"></script>
+<script src="rolodex-commun.js?v=20261209g"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -206,7 +207,7 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
 
 async function badgeAdmin(){if(!me||!me.isAdmin)return;const r=await sb.from('demandes').select('id',{count:'exact',head:true}).eq('status','ouverte'),n=r.count||0;
   $('adminlink').textContent=n?`MODE ADMINISTRATEUR (${n})`:'MODE ADMINISTRATEUR';
-  $('vopt').innerHTML='Options'+(n?`<span class="pastille" aria-label="${n} demande${n>1?'s':''} ouverte${n>1?'s':''}">${n}</span>`:'')}
+  $('adminlink').classList.toggle('alerte',n>0);$('vopt').classList.toggle('alerte',n>0)}
 function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);if(typeof sonJouer==='function')sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
 const onTuile=e=>{const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
