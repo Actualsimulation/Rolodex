@@ -32,7 +32,18 @@ function ajusterNoms(root){(root||document).querySelectorAll('.nom[data-fit]').f
   const sd=el.style.display,sc=el.style.webkitLineClamp;
   el.style.display='block';el.style.webkitLineClamp='unset';
   while(size>12.5&&el.scrollHeight>lines*lh()+1){size-=0.5;el.style.fontSize=size+'px'}
-  el.style.display=sd;el.style.webkitLineClamp=sc})}
+  el.style.display=sd;el.style.webkitLineClamp=sc});
+  ajusterVersos(root)}
+function ajusterVersos(root){(root||document).querySelectorAll('.verso-droite').forEach(col=>{
+  const nom=col.querySelector('.nom[data-fit]'),fam=col.querySelector('.fam-nom');
+  if(!nom||!fam||!col.clientHeight)return;
+  fam.style.removeProperty('font-size');
+  let fs=parseFloat(getComputedStyle(fam).fontSize)||17,ns=parseFloat(getComputedStyle(nom).fontSize)||16,n=0;
+  while(col.scrollHeight>col.clientHeight+1&&n++<80){
+    let moved=false;
+    if(fs>12){fs-=0.5;fam.style.fontSize=fs+'px';moved=true}
+    if(ns>12.5&&n%2===0){ns-=0.5;nom.style.fontSize=ns+'px';moved=true}
+    if(!moved)break}})}
 let _rzNoms;addEventListener('resize',()=>{clearTimeout(_rzNoms);_rzNoms=setTimeout(()=>ajusterNoms(),150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajusterNoms());
 const signe=(d,m)=>{const S=[['♒','Verseau'],['♓','Poissons'],['♈','Bélier'],['♉','Taureau'],['♊','Gémeaux'],['♋','Cancer'],['♌','Lion'],['♍','Vierge'],['♎','Balance'],['♏','Scorpion'],['♐','Sagittaire'],['♑','Capricorne']],B=[20,19,21,20,21,21,23,23,23,23,22,22];
@@ -196,7 +207,7 @@ details.demandes #reqs{padding:4px 12px 12px}
 .date-naissance-verso{font-size:.86rem;font-weight:600;color:var(--mut)}
 .bloc-famille{background:color-mix(in srgb,var(--fam) var(--fam-card-bg),var(--card));border:1px solid color-mix(in srgb,var(--fam) var(--fam-card-border),transparent);border-right:4px solid var(--fam);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .fam-etiquette{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.fam-nom{font-size:1.2rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere}
+.fam-nom{font-size:1.2rem;font-weight:800;color:var(--fg);overflow-wrap:anywhere;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 @media(max-width:560px){
 main{padding:10px 12px}
 .tuile-wrap{margin:8px 0}
@@ -212,7 +223,7 @@ main{padding:10px 12px}
 .date-fete{font-size:1rem}
 .verso-gauche{width:150px;flex:0 0 150px;padding:8px 10px}
 .age-detaille,.deces-info{font-size:.8rem}
-.verso-droite{padding:10px 12px}
+.verso-droite{padding:8px 10px;gap:4px}.bloc-famille{padding:5px 10px;gap:1px}
 .age-recto{font-size:1.38rem}.age-recto.neutre{font-size:1.15rem}
 .mention.auj{font-size:.92rem}.fam-nom{font-size:1.05rem}}
 @media(prefers-reduced-motion:reduce){.tuile{transition:none}.tuile-wrap.aujourdhui .face{animation:none}}
