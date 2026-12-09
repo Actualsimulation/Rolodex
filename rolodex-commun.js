@@ -35,12 +35,13 @@ function ajusterNoms(root){(root||document).querySelectorAll('.nom[data-fit]').f
   el.style.display=sd;el.style.webkitLineClamp=sc});
   ajusterVersos(root)}
 function ajusterVersos(root){(root||document).querySelectorAll('.verso-droite').forEach(col=>{
-  const nom=col.querySelector('.nom[data-fit]'),fam=col.querySelector('.fam-nom');
+  const nom=col.querySelector('.nom[data-fit]'),fam=col.querySelector('.fam-nom'),age=col.querySelector('.age-detaille');
   if(!nom||!fam||!col.clientHeight)return;
-  fam.style.removeProperty('font-size');
-  let fs=parseFloat(getComputedStyle(fam).fontSize)||17,ns=parseFloat(getComputedStyle(nom).fontSize)||16,n=0;
+  fam.style.removeProperty('font-size');if(age)age.style.removeProperty('font-size');
+  let fs=parseFloat(getComputedStyle(fam).fontSize)||17,ns=parseFloat(getComputedStyle(nom).fontSize)||16,as=age?parseFloat(getComputedStyle(age).fontSize)||13.5:0,n=0;
   while(col.scrollHeight>col.clientHeight+1&&n++<80){
     let moved=false;
+    if(age&&as>11){as-=0.5;age.style.fontSize=as+'px';moved=true}
     if(fs>12){fs-=0.5;fam.style.fontSize=fs+'px';moved=true}
     if(ns>12.5&&n%2===0){ns-=0.5;nom.style.fontSize=ns+'px';moved=true}
     if(!moved)break}})}
