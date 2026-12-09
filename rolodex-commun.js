@@ -19,14 +19,25 @@ function line(p,now){
     if(born&&p.death_year!=null)return `${D} en ${p.death_year}, à environ ${an(p.death_year-p.birth_year)}`;
     return p.death_year!=null?`${D} en ${p.death_year} (année de naissance inconnue)`:`${D} (date inconnue)`}
   return born?fmt(diff(born,now)):(p.hide_age?'Âge non affiché':'Âge inconnu (année de naissance manquante)')}
-const nick=n=>{const m=n.match(/"([^"]+)"/);return m?m[1]:n.split(' ')[0]};
+const _decoupe=n=>{const m=String(n||'').match(/^(.+?)\s*[«"“]\s*(.+?)\s*[»"”]\s*(.*)$/);return m?{prenom:m[1].trim(),surnom:m[2].trim(),initiale:m[3].replace(/\.$/,'').trim()}:null};
+const nomParts=x=>{if(x&&typeof x==='object'&&(x.prenom||x.surnom))return{prenom:String(x.prenom||'').trim(),surnom:String(x.surnom||'').trim(),initiale:String(x.initiale||'').trim().replace(/\.$/,'')};const n=x&&typeof x==='object'?x.name:x;return _decoupe(n)||{prenom:String(n||'').trim().split(' ')[0],surnom:'',initiale:''}};
+const nomAff=x=>{const p=nomParts(x);return[p.prenom,p.surnom?'« '+p.surnom+' »':'',p.initiale?p.initiale+'.':''].filter(Boolean).join(' ')};
+const nick=x=>{const p=nomParts(x);return p.surnom||p.prenom};
+const nomCourt=x=>{const p=nomParts(x);return[p.prenom,p.initiale?p.initiale+'.':''].filter(Boolean).join(' ')};
+function ajusterNoms(root){(root||document).querySelectorAll('.nom[data-fit]').forEach(el=>{
+  el.style.removeProperty('font-size');
+  const cs=getComputedStyle(el);let size=parseFloat(cs.fontSize)||16;
+  const lines=parseInt(cs.webkitLineClamp,10)||2;
+  const lh=()=>parseFloat(getComputedStyle(el).lineHeight)||size*1.15;
+  const sd=el.style.display,sc=el.style.webkitLineClamp;
+  el.style.display='block';el.style.webkitLineClamp='unset';
+  while(size>12.5&&el.scrollHeight>lines*lh()+1){size-=0.5;el.style.fontSize=size+'px'}
+  el.style.display=sd;el.style.webkitLineClamp=sc})}
+let _rzNoms;addEventListener('resize',()=>{clearTimeout(_rzNoms);_rzNoms=setTimeout(()=>ajusterNoms(),150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajusterNoms());
 const signe=(d,m)=>{const S=[['♒','Verseau'],['♓','Poissons'],['♈','Bélier'],['♉','Taureau'],['♊','Gémeaux'],['♋','Cancer'],['♌','Lion'],['♍','Vierge'],['♎','Balance'],['♏','Scorpion'],['♐','Sagittaire'],['♑','Capricorne']],B=[20,19,21,20,21,21,23,23,23,23,22,22];
   const i=d>=B[m-1]?m-1:(m+10)%12;return[S[i][0]+'\uFE0F',S[i][1]]};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const nomCourt=n=>{const clean=String(n||'').replace(/"[^"]*"/g,'').replace(/\s+/g,' ').trim();
-  if(!clean)return String(n||'').replace(/"/g,'').trim();
-  const parts=clean.split(' ');if(parts.length<2)return clean;
-  const last=parts.pop();return parts.join(' ')+' '+last.charAt(0).toUpperCase()+'.'};
 const THEMES={auto:'Automatique (appareil)',light:'Multicolore clair',dark:'Multicolore sombre'};
 const DEFAULT_THEME='auto',THEME_KEY='rolodex_theme_mode';
 const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
@@ -175,7 +186,7 @@ details.demandes #reqs{padding:4px 12px 12px}
 .mention.auj{background:var(--today-gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:1.24rem;letter-spacing:.04em;text-transform:uppercase;line-height:1.15;margin-top:2px}
 .verso-gauche{width:220px;flex:0 0 220px;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 .verso-info{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
-.zodiaque{font-size:1.65rem;margin-top:2px}
+.zodiaque-ligne{display:flex;align-items:center;gap:6px;margin-top:2px}.zodiaque{font-size:1.65rem}.zodiaque-nom{font-size:.85rem;font-weight:600;color:var(--mut);line-height:1.2}
 .age-detaille,.deces-info{font-size:.85rem;font-weight:600;color:var(--mut);line-height:1.25}
 .btn-signaler{align-self:flex-start;padding:5px 12px;font-size:.78rem;font-weight:700;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer;transition:background .15s ease}
 .btn-signaler:hover{background:var(--btn-hover)}

@@ -12,7 +12,9 @@
 <div id="app" hidden>
 <details id="add" open><summary>Ajouter une personne</summary>
 <form id="f">
-<input class="w" name="name" placeholder="Nom (prénom ou surnom suffit)" required>
+<input class="w" name="prenom" placeholder="Prénom" required>
+<input class="w" name="surnom" placeholder="Surnom" required>
+<input class="w" name="initiale" maxlength="6" placeholder="Initiale du nom de famille" required>
 <input name="icone" maxlength="8" placeholder="Icône (un emoji, facultatif)" aria-label="Icône">
 <select name="fam_main" id="fammain" aria-label="Famille principale"></select>
 <fieldset class="w" id="famsec" style="border:1px solid var(--line);border-radius:8px"><legend class="mut">Autres familles</legend></fieldset>
@@ -47,10 +49,10 @@
 
 <details><summary>Manuel admin</summary>
 <h3>Créer un compte famille</h3><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Ci-dessous, Comptes liés : reliez le compte à sa fiche. Un compte « Pas encore relié » n’a pas de message de fête.</li><li>Ci-dessous, Accès des comptes : cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol>
-<h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : nom (prénom ou surnom suffit), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
+<h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : prénom, surnom et initiale (les trois sont obligatoires), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
 <h3>Demandes</h3><p>Le compteur indique les demandes ouvertes. « pré-remplir l’ajout » remplit le formulaire, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » quand c’est réglé.</p>
 <h3>Icône et familles</h3><p>Dans le formulaire d’une fiche, l’icône est un emoji (facultatif) et la « famille principale » donne sa couleur à la fiche. « Autres familles » sert aux accès par famille. Les noms et les couleurs se règlent dans « Familles : noms et couleurs ».</p>
-<h3>Message de fête</h3><p>Le surnom est celui entre guillemets dans le nom de la fiche ; sans guillemets, c’est le premier mot.</p>
+<h3>Message de fête</h3><p>Le message « Bonne fête, [surnom]! » utilise le champ Surnom de la fiche.</p>
 <h3>Mettre la page à jour</h3><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5.</p>
 <h3>Données alpha</h3><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</p>
 <h3>Sécurité</h3><p>La table complète n’est lisible que par vous. La famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</p>
@@ -77,7 +79,7 @@ async function loadAll(){
   if(accSel)$('accu').value=accSel;await loadPA()}
 
 function renderAlist(){const q=$('q').value.trim().toLowerCase();
-  $('alist').innerHTML=people.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(p.name)}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
+  $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
 $('q').oninput=renderAlist;
 
 function renderReqs(){const open=reqs.filter(r=>r.status==='ouverte').length;
@@ -97,7 +99,7 @@ $('reqs').onclick=async e=>{const t=e.target.dataset;
   if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}};
 
 function renderAcc(){$('acc').innerHTML=accounts.map(u=>{const pid=(profils.find(x=>x.user_id===u.user_id)||{}).person_id;
-  const opts='<option value="">— aucune fiche —</option>'+[...people].sort((x,y)=>x.name.localeCompare(y.name,'fr')).map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('');
+  const opts='<option value="">— aucune fiche —</option>'+[...people].sort((x,y)=>x.name.localeCompare(y.name,'fr')).map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(nomAff(p))}</option>`).join('');
   return `<div class="row"><div class="name">${esc(u.pseudo)} ${pid?'':'<span class="warn">Pas encore relié</span>'}</div><select data-acc="${u.user_id}">${opts}</select></div>`}).join('')||'<p class="mut">Aucun compte.</p>'}
 $('acc').onchange=async e=>{const u=e.target.dataset.acc;if(!u)return;
   const{error}=await sb.from('profils').upsert({user_id:u,person_id:e.target.value||null});if(error)return alert(error.message);loadAll()};
@@ -109,7 +111,7 @@ async function loadPA(){accSel=$('accu').value||null;
 function renderAccess(){
   if(!accSel){$('accbox').innerHTML='<p class="mut">Choisissez un compte.</p>';return}
   const btns=fam.map(f=>`<button class="x" data-fam="${f.id}">${esc(f.nom)}</button>`).join(' ');
-  const list=[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<label style="display:block;padding:4px 0"><input type="checkbox" data-pa="${p.id}" ${pa.includes(p.id)?'checked':''}> ${esc(p.name)}${p.is_deceased?' †':''}</label>`).join('');
+  const list=[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<label style="display:block;padding:4px 0"><input type="checkbox" data-pa="${p.id}" ${pa.includes(p.id)?'checked':''}> ${esc(nomAff(p))}${p.is_deceased?' †':''}</label>`).join('');
   $('accbox').innerHTML=`<p>${btns}</p>${list}`}
 async function setPA(ids,on){
   if(!accSel||!ids.length)return;
@@ -155,7 +157,10 @@ async function syncFam(pid,main,sec){
   if(want.length){const i=await sb.from('person_familles').insert(want);if(i.error){alert(i.error.message);return false}}
   return true}
 $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
-  for(const[k,v]of f.entries()){if(k.startsWith('fam_'))continue;o[k]=v===''?null:(k==='name'||k==='gender'||k==='origin'||k==='icone'?v:+v)}
+  for(const[k,v]of f.entries()){if(k.startsWith('fam_'))continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='origin'||k==='icone'?v:+v)}
+  for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
+  if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
+  o.name=nomAff(o);
   if(o.icone)o.icone=o.icone.trim()||null;
   o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');o.origin=f.get('origin')||null;
   if(o.origin==='naissance'&&o.birth_year==null)return alert('Une naissance a besoin d’une année de naissance.');

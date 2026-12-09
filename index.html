@@ -44,7 +44,7 @@
 <select id="ctype"><option value="">Choisissez un sujet…</option><option value="depannage">Dépannage</option><option value="ajout">Ajouter une personne</option><option value="correction">Corriger une erreur sur la fiche d’une personne</option><option value="question">Suggestions</option></select>
 <div id="cc" hidden><select id="cperson"></select></div>
 <div id="ca" hidden>
-<input id="a_name" placeholder="Nom (prénom ou surnom suffit)">
+<input id="a_pre" placeholder="Prénom"><input id="a_sur" placeholder="Surnom"><input id="a_ini" maxlength="6" placeholder="Initiale du nom de famille">
 <select id="a_gender"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select>
 <input id="a_bd" type="number" min="1" max="31" placeholder="Jour de naissance">
 <input id="a_bm" type="number" min="1" max="12" placeholder="Mois de naissance">
@@ -70,7 +70,7 @@ themeSelect($('theme'));
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
 const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre suggestion ou votre question'};
 
-function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>(deadMode==='tous'||(deadMode==='vivants'?!p.is_deceased:p.is_deceased))&&(!q||p.name.toLowerCase().includes(q)))}
+function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>(deadMode==='tous'||(deadMode==='vivants'?!p.is_deceased:p.is_deceased))&&(!q||nomAff(p).toLowerCase().includes(q)))}
 const flipped=new Set();
 const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function ageVerso(p,now){
@@ -99,15 +99,15 @@ function tuile(p,n,now){
   return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
   <div class="tuile" style="--fam:${fam}">
     <div class="face recto"><div class="bande-gauche"></div>
-      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" title="${esc(moi?'Vous':p.name)}">${esc(moi?'Vous':p.name)}</span></div>
+      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" data-fit title="${esc(moi?'Vous':nomAff(p))}">${esc(moi?'Vous':nomAff(p))}</span></div>
         <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
       <div class="sep-droite"></div>
       <div class="recto-droite"><div class="titre-fete">Date de naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
     <div class="face verso">
-      <div class="verso-gauche"><div class="verso-info"><div class="age-detaille">${esc(ageVerso(p,now))}</div><div class="deces-info">${esc(deces)}</div>${sz?`<span class="icone zodiaque" title="${sz[1]}" aria-label="${sz[1]}">${sz[0]}</span>`:''}</div>
+      <div class="verso-gauche"><div class="verso-info"><div class="age-detaille">${esc(ageVerso(p,now))}</div><div class="deces-info">${esc(deces)}</div>${sz?`<span class="zodiaque-ligne"><span class="icone zodiaque" aria-hidden="true">${sz[0]}</span><span class="zodiaque-nom">${sz[1]}</span></span>`:''}</div>
         <button type="button" class="btn-signaler" data-ask="${p.id}">Signaler</button></div>
       <div class="sep-droite"></div>
-      <div class="verso-droite"><div class="verso-entete-bloc"><div class="entete-verso"><span class="nom">${esc(nomCourt(p.name))}</span>${icM}</div>
+      <div class="verso-droite"><div class="verso-entete-bloc"><div class="entete-verso"><span class="nom" data-fit>${esc(nomAff(p))}</span>${icM}</div>
           <div class="date-naissance-verso">${esc(dateFr(p))}</div></div>
         <div class="bloc-famille"><span class="fam-nom">${esc(p.famille_nom||'—')}</span></div></div>
       <div class="bande-droite"></div></div>
@@ -115,7 +115,7 @@ function tuile(p,n,now){
 function render(){
   const now=new Date(),vis=visible(),hid=deadMode==='vivants'?people.filter(p=>p.is_deceased).length:0;
   const me2=myPid&&people.find(x=>x.id===myPid);
-  $('hello').innerHTML=me2&&nextBday(me2,now).days===0?`<div class="row today"><div class="hero">C’est votre fête, ${esc(nick(me2.name))} !</div></div>`:'';
+  $('hello').innerHTML=me2&&nextBday(me2,now).days===0?`<div class="row today"><div class="hero">Bonne fête, ${esc(nick(me2))}!</div></div>`:'';
   const rows=vis.map(p=>({p,n:nextBday(p,now)})).sort((a,b)=>a.n.days-b.n.days||a.p.name.localeCompare(b.p.name,'fr'));
   let out='',last='';
   for(const{p,n}of rows){
@@ -125,14 +125,15 @@ function render(){
   $('list').innerHTML=out||'<p class="mut">Aucune personne à afficher.</p>';
   if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (touchez la tombe 🪦 dans la recherche pour les voir).</p>`);
   if(view==='cal')renderCal();
+  ajusterNoms();
 }
 function renderCal(){
   const Y=cal.getFullYear(),M=cal.getMonth(),days=dim(Y,M),now=new Date(),by={};
   visible().forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
   let cells='';for(let i=0;i<(new Date(Y,M,1).getDay()+6)%7;i++)cells+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){const l=by[d]||[],isT=now.getFullYear()===Y&&now.getMonth()===M&&now.getDate()===d;
-    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span>${esc(p.name.split(' ')[0])}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
-  const sel=calSel&&by[calSel]?by[calSel].map(p=>`<div class="row"><div><div class="name">${esc(p.name)}${p.is_deceased?' †':''}</div><div class="mut">${dateFr(p)}</div></div></div>`).join(''):'';
+    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
+  const sel=calSel&&by[calSel]?by[calSel].map(p=>`<div class="row"><div><div class="name">${esc(nomAff(p))}${p.is_deceased?' †':''}</div><div class="mut">${dateFr(p)}</div></div></div>`).join(''):'';
   $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`}
 function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('rech').hidden=v==='opt';$('icswrap').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
@@ -184,27 +185,28 @@ $('a_dec').onchange=()=>{if(!$('a_dec').checked)for(const el of document.querySe
 function toggleFields(){tgDec();const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
 function chkAsk(){const t=$('ctype').value;let ok=!!t;
   if(t==='correction')ok=!!$('cperson').value&&!!$('msgtxt').value.trim();
-  else if(t==='ajout')ok=!!$('a_name').value.trim()&&!!$('a_bd').value&&!!$('a_bm').value;
+  else if(t==='ajout')ok=!!$('a_pre').value.trim()&&!!$('a_sur').value.trim()&&!!$('a_ini').value.trim()&&!!$('a_bd').value&&!!$('a_bm').value;
   else if(t)ok=!!$('msgtxt').value.trim();
   $('send').disabled=!ok}
 $('ask').onclick=()=>{$('ctype').value='';$('msgtxt').value='';
-  $('cperson').innerHTML='<option value="">Choisissez une fiche…</option>'+[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('cperson').innerHTML='<option value="">Choisissez une fiche…</option>'+[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(nomAff(p))}</option>`).join('');
   for(const el of $('ca').querySelectorAll('input,select')){if(el.type==='checkbox')el.checked=false;else el.value=el.id==='a_gender'?'x':''}
   toggleFields();$('dlg').showModal()};
 $('ctype').onchange=toggleFields;
 $('dlg').oninput=chkAsk;$('dlg').onchange=chkAsk;
 $('dlgx').onclick=()=>$('dlg').close();
 $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),o={type:t,message:m};
-  if(t==='correction'){const p=people.find(x=>x.id===$('cperson').value);o.person_id=p.id;o.person_name=p.name}
+  if(t==='correction'){const p=people.find(x=>x.id===$('cperson').value);o.person_id=p.id;o.person_name=nomAff(p)}
   if(t==='ajout'){const n=v=>v===''?null:+v;
-    o.details={name:$('a_name').value.trim(),gender:$('a_gender').value,birth_day:n($('a_bd').value),birth_month:n($('a_bm').value),birth_year:n($('a_by').value),is_deceased:$('a_dec').checked,death_day:n($('a_dd').value),death_month:n($('a_dm').value),death_year:n($('a_dy').value)};
+    const pr=$('a_pre').value.trim(),su=$('a_sur').value.trim(),ini=$('a_ini').value.trim().replace(/\.$/,'');
+     o.details={prenom:pr,surnom:su,initiale:ini,name:nomAff({prenom:pr,surnom:su,initiale:ini}),gender:$('a_gender').value,birth_day:n($('a_bd').value),birth_month:n($('a_bm').value),birth_year:n($('a_by').value),is_deceased:$('a_dec').checked,death_day:n($('a_dd').value),death_month:n($('a_dm').value),death_year:n($('a_dy').value)};
     if(!m)o.message='Ajout de '+o.details.name}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
 function flip(w){w.classList.toggle('retournee')?flipped.add(w.dataset.id):flipped.delete(w.dataset.id)}
 $('list').onclick=e=>{const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
-    $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(p.name)}</option>`;$('cperson').value=p.id;
+    $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(nomAff(p))}</option>`;$('cperson').value=p.id;
     $('msgtxt').value='';toggleFields();$('dlg').showModal();return}
   const w=e.target.closest('.tuile-wrap');if(w)flip(w)};
 $('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tuile-wrap')){e.preventDefault();flip(e.target)}};
@@ -219,7 +221,7 @@ $('ics').onclick=()=>{
   const ev=visible().map(p=>{const y=p.birth_year??2000,st=new Date(y,p.birth_month-1,p.birth_day),en=new Date(y,p.birth_month-1,p.birth_day+1);
     const leap=p.birth_month===2&&p.birth_day===29;
     return ['BEGIN:VEVENT',`UID:${p.id}@anniversaires`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(st)}`,`DTEND;VALUE=DATE:${ymd(en)}`,
-      `RRULE:FREQ=YEARLY${leap?';BYMONTH=2;BYMONTHDAY=-1':''}`,`SUMMARY:${icsEsc('Anniversaire de '+p.name+(p.is_deceased?' †':''))}`,'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n')});
+      `RRULE:FREQ=YEARLY${leap?';BYMONTH=2;BYMONTHDAY=-1':''}`,`SUMMARY:${icsEsc('Anniversaire de '+nomAff(p)+(p.is_deceased?' †':''))}`,'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n')});
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//anniversaires//FR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar;charset=utf-8'}));
   a.download='anniversaires.ics';document.body.appendChild(a);a.click();a.remove()};
