@@ -195,11 +195,11 @@ details.demandes #reqs{padding:4px 12px 12px}
 .tuile-wrap.aujourdhui .face{border-width:2px;animation:contourPulsant 3s ease-in-out infinite}
 .bande-gauche,.bande-droite{width:14px;flex:0 0 14px;background:var(--fam)}
 .recto-gauche{flex:1;padding:12px 18px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;background:linear-gradient(90deg,color-mix(in srgb,var(--fam) var(--fam-mix-bg),transparent) 0%,transparent 58%)}
-.entete-recto{display:flex;align-items:center;gap:10px;min-width:0}
+.entete-recto{display:flex;align-items:flex-start;gap:10px;min-width:0}
 .icone{font-size:1.65rem;line-height:1;flex-shrink:0;display:inline-block}
 .icone-miroir{transform:scaleX(-1)}
-.barre-v{width:2px;height:24px;background:var(--line);flex-shrink:0}
-.nom{font-weight:800;font-size:1.18rem;line-height:1.15;color:var(--fg);min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.barre-v{width:2px;height:24px;background:var(--line);flex-shrink:0;margin-top:1px}
+.nom{font-weight:800;font-size:1.18rem;line-height:1.15;color:var(--fg);min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin-top:2px}
 .entete-verso .nom{text-align:right}
 .age-recto{font-size:1.65rem;font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--fg)}
 .age-recto.neutre{color:var(--mut);font-size:1.35rem;font-weight:700}
@@ -218,7 +218,7 @@ details.demandes #reqs{padding:4px 12px 12px}
 .btn-signaler:hover{background:var(--btn-hover)}
 .verso-droite{flex:1;padding:12px 18px 10px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;min-width:0;gap:6px;background:linear-gradient(270deg,color-mix(in srgb,var(--fam) var(--fam-mix-bg),transparent) 0%,transparent 58%)}
 .verso-entete-bloc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
-.entete-verso{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0;max-width:100%}
+.entete-verso{display:flex;align-items:flex-start;justify-content:flex-end;gap:10px;min-width:0;max-width:100%}
 .date-naissance-verso{font-size:.86rem;font-weight:600;color:var(--mut)}
 .bloc-famille{background:color-mix(in srgb,var(--fam) var(--fam-card-bg),var(--card));border:1px solid color-mix(in srgb,var(--fam) var(--fam-card-border),transparent);border-right:4px solid var(--fam);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .fam-etiquette{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
