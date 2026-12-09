@@ -1,137 +1,173 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Administration – Anniversaires</title></head><body><main>
-<p><a href="index.html">← Retour à la liste</a></p>
-<h1>Administration</h1>
-<select id="theme" aria-label="Thème"></select>
+<title>Mode administrateur – Anniversaires</title>
+<style>
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top .droite{margin-left:auto;display:flex;align-items:center;gap:6px}
+#tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;margin:6px 0 4px}
+#tabs button.on{background:var(--acc);color:var(--card);border-color:var(--acc)}
+#tabs button.on .pastille{background:var(--card);color:var(--acc)}
+.barre{display:flex;gap:8px;align-items:center;margin:8px 0}
+.barre input{flex:1;min-width:0}
+.carte{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.carte label.mut{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.carte select{max-width:100%}
+.bloc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:0 14px}
+.bloc>summary{padding:12px 0}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding-bottom:14px}
+.grille input:not([type=checkbox]),.grille select,.grille textarea{width:100%;box-sizing:border-box;font:inherit}
+.grille .w{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.actions .p{flex:1}
+.note-ico{margin-left:4px}
+.acces-liste label{display:block;padding:4px 0}
+</style></head><body><main>
+<div class="top"><a href="index.html">← Retour à l’appli</a>
+<span class="droite"><select id="theme" aria-label="Thème"></select><button id="manbtn" class="x" type="button" aria-label="Manuel admin" aria-expanded="false">?</button></span></div>
+<h1>Mode administrateur</h1>
 
 <div id="noauth" hidden><p>Connectez-vous d’abord sur la <a href="index.html">page principale</a>.</p></div>
 <div id="denied" hidden><p>Accès réservé à l’administrateur.</p></div>
 
+<section id="man" class="carte" hidden>
+<h3>Manuel admin</h3>
+<details><summary>Demandes</summary><p>Le compteur de l’onglet indique les demandes ouvertes (il s’affiche aussi sur le bouton « Mode administrateur » de l’appli). « pré-remplir l’ajout » remplit le formulaire d’une nouvelle personne, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » range la demande dans « Demandes traitées ».</p></details>
+<details><summary>Ajouter, modifier, supprimer une personne</summary><ul><li>Onglet Personnes : « + Ajouter », ou « modifier » sur une fiche. Le formulaire a quatre blocs : Identité, Dates, Familles et affichage, Notes de l’admin.</li><li>Le prénom, le surnom et l’initiale sont obligatoires. Le jour et le mois de naissance aussi ; l’année est facultative. Le décès est facultatif.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>Les notes de l’admin sont privées : seul l’administrateur les voit. Une fiche avec une note porte un 📝 dans la liste.</li><li>L’icône est un emoji (facultatif). La « famille principale » donne sa couleur à la fiche ; « Autres familles » sert aux accès par famille.</li></ul></details>
+<details><summary>Familles</summary><p>Onglet Familles : nom et couleur de chaque famille. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p></details>
+<details><summary>Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Onglet Comptes : reliez le compte à sa fiche (un compte « Pas encore relié » n’a pas de message de fête), puis ouvrez « Accès » et cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
+<details><summary>Mettre la page à jour</summary><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois). Si le JS change, changez aussi le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</p></details>
+<details><summary>Données alpha et sécurité</summary><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer. La table complète n’est lisible que par vous ; la famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</p></details>
+</section>
+
 <div id="app" hidden>
-<details id="add" open><summary>Ajouter une personne</summary>
-<form id="f">
-<input class="w" name="prenom" placeholder="Prénom" required>
-<input class="w" name="surnom" placeholder="Surnom" required>
-<input class="w" name="initiale" maxlength="6" placeholder="Initiale du nom de famille" required>
+<nav id="tabs" class="onglets" aria-label="Sections">
+<button type="button" data-tab="demandes" class="on">Demandes<span class="pastille" id="nreq" hidden></span></button>
+<button type="button" data-tab="personnes">Personnes</button>
+<button type="button" data-tab="familles">Familles</button>
+<button type="button" data-tab="comptes">Comptes</button>
+</nav>
+
+<section id="t_demandes">
+<div id="reqs"></div>
+<details id="reqdone"><summary>Demandes traitées <span class="mut" id="ndone"></span></summary><div id="reqs2"></div></details>
+</section>
+
+<section id="t_personnes" hidden>
+<div id="plist">
+<div class="barre"><input id="q" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom"><button class="p" id="addbtn" type="button">+ Ajouter</button></div>
+<div id="alist"></div>
+</div>
+<form id="f" hidden>
+<button type="button" class="x" id="back">← Retour à la liste</button>
+<h2 id="ftitle">Ajouter une personne</h2>
+<details class="bloc" open><summary>Identité</summary><div class="grille">
+<input name="prenom" placeholder="Prénom" aria-label="Prénom" required>
+<input name="surnom" placeholder="Surnom" aria-label="Surnom" required>
+<input name="initiale" maxlength="6" placeholder="Initiale du nom de famille" aria-label="Initiale du nom de famille" required>
 <input name="icone" maxlength="8" placeholder="Icône (un emoji, facultatif)" aria-label="Icône">
-<select name="fam_main" id="fammain" aria-label="Famille principale"></select>
-<fieldset class="w" id="famsec" style="border:1px solid var(--line);border-radius:8px"><legend class="mut">Autres familles</legend></fieldset>
 <select name="gender" aria-label="Genre"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select>
-<input name="birth_day" type="number" min="1" max="31" placeholder="Jour de naissance" required>
-<input name="birth_month" type="number" min="1" max="12" placeholder="Mois de naissance" required>
-<input name="birth_year" type="number" placeholder="Année de naissance (facultatif)">
-<label class="w"><input type="checkbox" name="origin" value="naissance"> Naissance (nouveau-né : l’année de naissance est requise)</label>
-<label class="w"><input type="checkbox" name="hide_age"> Masquer l’âge pour la famille</label>
+</div></details>
+<details class="bloc" open><summary>Dates</summary><div class="grille">
+<input name="birth_day" type="number" min="1" max="31" placeholder="Jour de naissance" aria-label="Jour de naissance" required>
+<input name="birth_month" type="number" min="1" max="12" placeholder="Mois de naissance" aria-label="Mois de naissance" required>
+<input name="birth_year" type="number" placeholder="Année de naissance (facultatif)" aria-label="Année de naissance">
 <label class="w"><input type="checkbox" name="is_deceased"> Personne décédée</label>
-<input class="dec" name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
-<input class="dec" name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
-<input class="dec" name="death_year" type="number" placeholder="Année du décès (facultatif)">
-<button class="p w" id="save">Enregistrer</button><button type="button" class="w" id="cancel" hidden>Annuler la modification</button></form></details>
+<input class="dec" name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)" aria-label="Jour du décès">
+<input class="dec" name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)" aria-label="Mois du décès">
+<input class="dec" name="death_year" type="number" placeholder="Année du décès (facultatif)" aria-label="Année du décès">
+</div></details>
+<details class="bloc"><summary>Familles et affichage</summary><div class="grille">
+<select class="w" name="fam_main" id="fammain" aria-label="Famille principale"></select>
+<fieldset class="w" id="famsec" style="border:1px solid var(--line);border-radius:8px"><legend class="mut">Autres familles</legend></fieldset>
+<label class="w"><input type="checkbox" name="hide_age"> Masquer l’âge pour la famille</label>
+</div></details>
+<details class="bloc" id="notebloc"><summary>Notes de l’admin (privées)</summary><div class="grille">
+<textarea class="w" name="note" rows="4" maxlength="2000" placeholder="Visible par vous seulement" aria-label="Notes de l’admin"></textarea>
+</div></details>
+<div class="actions"><button class="p" id="save">Enregistrer</button><button type="button" id="cancel">Annuler</button></div>
+</form>
+</section>
 
-<h2>Modifier ou supprimer</h2>
-<input id="q" placeholder="Chercher un nom"><div id="alist"></div>
-
-<h2>Familles : noms et couleurs</h2>
+<section id="t_familles" hidden>
 <p class="mut">La couleur de la famille principale colore la fiche. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p>
 <div id="famcol"></div>
+</section>
 
-<h2>Demandes <span class="mut" id="admsum"></span></h2>
-<div id="reqs"></div>
-
-<h2>Comptes liés</h2>
+<section id="t_comptes" hidden>
+<p class="mut">Pour chaque compte : la fiche qui lui correspond (message de fête) et les personnes qu’il peut voir.</p>
 <div id="acc"></div>
-
-<h2>Accès des comptes</h2>
-<p><select id="accu" aria-label="Compte"></select> <button id="allp" class="x">Tout cocher (toutes les personnes)</button></p>
-<div id="accbox"></div>
-
-<details><summary>Manuel admin</summary>
-<h3>Créer un compte famille</h3><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Ci-dessous, Comptes liés : reliez le compte à sa fiche. Un compte « Pas encore relié » n’a pas de message de fête.</li><li>Ci-dessous, Accès des comptes : cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol>
-<h3>Ajouter, modifier, supprimer</h3><ul><li>« Ajouter une personne » : prénom, surnom et initiale (les trois sont obligatoires), genre, naissance. Le décès est facultatif. Cochez « Naissance » pour un nouveau-né.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>« Modifier ou supprimer » : cherchez un nom, puis cliquez sur modifier ou supprimer.</li></ul>
-<h3>Demandes</h3><p>Le compteur indique les demandes ouvertes. « pré-remplir l’ajout » remplit le formulaire, « ouvrir la fiche » ouvre la fiche à corriger, « marquer traitée » quand c’est réglé.</p>
-<h3>Icône et familles</h3><p>Dans le formulaire d’une fiche, l’icône est un emoji (facultatif) et la « famille principale » donne sa couleur à la fiche. « Autres familles » sert aux accès par famille. Les noms et les couleurs se règlent dans « Familles : noms et couleurs ».</p>
-<h3>Message de fête</h3><p>Le message « Bonne fête, [surnom]! » utilise le champ Surnom de la fiche.</p>
-<h3>Mettre la page à jour</h3><p>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main. Attendez 1 à 2 minutes, puis Ctrl+F5.</p>
-<h3>Données alpha</h3><p>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</p>
-<h3>Sécurité</h3><p>La table complète n’est lisible que par vous. La famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</p>
-</details>
+</section>
 </div>
 </main>
 
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261208e"></script>
+<script src="rolodex-commun.js?v=20261208f"></script>
 <script>
-let people=[],reqs=[],fam=[],pf=[],pa=[],accounts=[],profils=[],accSel=null,editing=null;
+let people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
 themeSelect($('theme'));
+const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
+const byName=(a,b)=>nomAff(a).localeCompare(nomAff(b),'fr');
 
+/* ---------- onglets ---------- */
+function showTab(t){
+  for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
+  for(const s of['demandes','personnes','familles','comptes'])$('t_'+s).hidden=s!==t}
+$('tabs').onclick=e=>{const t=e.target.closest('button');if(t&&t.dataset.tab)showTab(t.dataset.tab)};
+$('manbtn').onclick=()=>{const h=$('man').hidden;$('man').hidden=!h;$('manbtn').setAttribute('aria-expanded',String(h))};
+
+/* ---------- chargement ---------- */
 async function loadAll(){
-  const p=await sb.from('people').select('*').order('name');if(p.error)return alert(p.error.message);people=p.data||[];
+  const p=await sb.from('people').select('*');if(p.error)return alert(p.error.message);people=(p.data||[]).sort(byName);
   const r=await sb.from('demandes').select('*').order('created_at',{ascending:false});reqs=r.data||[];
   const f=await sb.from('familles').select('*').order('ordre');fam=f.data||[];
   const q=await sb.from('person_familles').select('*');pf=q.data||[];
   const c=await sb.rpc('liste_comptes');accounts=c.data||[];
   const pr=await sb.from('profils').select('*');profils=pr.data||[];
+  const pa=await sb.from('person_access').select('*');paAll=pa.data||[];
+  const n=await sb.from('notes_privees').select('*');notes=Object.fromEntries((n.data||[]).map(x=>[x.person_id,x.note]));
   renderAlist();renderReqs();renderAcc();renderFamForm();renderFamCol();
-  $('accu').innerHTML='<option value="">— choisissez un compte —</option>'+accounts.map(u=>`<option value="${u.user_id}">${esc(u.pseudo)}</option>`).join('');
-  if(accSel)$('accu').value=accSel;await loadPA()}
+  if(firstLoad){firstLoad=false;showTab(reqs.some(x=>x.status==='ouverte')?'demandes':'personnes')}}
 
-function renderAlist(){const q=$('q').value.trim().toLowerCase();
-  $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
-$('q').oninput=renderAlist;
-
-function renderReqs(){const open=reqs.filter(r=>r.status==='ouverte').length;
-  $('admsum').textContent=open?`· ${open} ouverte${open>1?'s':''}`:'';
-  $('reqs').innerHTML=reqs.map(r=>`<div class="row"><div>
+/* ---------- demandes ---------- */
+function reqRow(r){const open=r.status==='ouverte';
+  return `<div class="row"><div>
     <div class="name">${esc(TYPES[r.type]||'Demande')}${r.person_name?' · '+esc(r.person_name):''} <span class="mut">· ${esc(r.author||'')}</span></div>
-    <div>${esc(r.message)}</div>${r.type==='ajout'&&r.details?`<div class="mut">${esc(r.details.name)} · ${esc(r.details.birth_day)}/${esc(r.details.birth_month)}${r.details.birth_year?'/'+esc(r.details.birth_year):''}${r.details.is_deceased?' · décédé(e)':''}</div>`:''}
-    <div class="mut">${new Date(r.created_at).toLocaleString('fr-CA')} · ${r.status==='ouverte'?'ouverte':'traitée'}</div></div>
-    <div style="text-align:right">${r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${r.status==='ouverte'?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Aucune demande.</p>'}
-const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
-$('reqs').onclick=async e=>{const t=e.target.dataset;
+    <div>${esc(r.message)}</div>${r.type==='ajout'&&r.details?`<div class="mut">${esc(r.details.name||nomAff(r.details))} · ${esc(r.details.birth_day)}/${esc(r.details.birth_month)}${r.details.birth_year?'/'+esc(r.details.birth_year):''}${r.details.is_deceased?' · décédé(e)':''}</div>`:''}
+    <div class="mut">${new Date(r.created_at).toLocaleString('fr-CA')}</div></div>
+    <div style="text-align:right">${r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${open?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`}
+function renderReqs(){
+  const open=reqs.filter(r=>r.status==='ouverte'),done=reqs.filter(r=>r.status!=='ouverte');
+  $('nreq').textContent=open.length;$('nreq').hidden=!open.length;
+  $('ndone').textContent=done.length?`· ${done.length}`:'';
+  $('reqs').innerHTML=open.map(reqRow).join('')||'<p class="mut">Aucune demande ouverte.</p>';
+  $('reqs2').innerHTML=done.map(reqRow).join('')||'<p class="mut">Aucune demande traitée.</p>'}
+async function reqAction(e){const t=e.target.dataset;
   if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};stopEdit();
-    for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
-    setFamForm(null);decVis();$('add').open=true;$('f').scrollIntoView({behavior:'smooth'});return}
-  if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p)startEdit(p);else alert('Fiche introuvable (déjà supprimée ?).');return}
+    for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
+    setFamForm(null);decVis();showTab('personnes');openForm('Ajouter une personne');return}
+  if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p){showTab('personnes');startEdit(p)}else alert('Fiche introuvable (déjà supprimée ?).');return}
   if(t.done){await sb.from('demandes').update({status:'traitee'}).eq('id',t.done);return loadAll()}
-  if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}};
+  if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}}
+$('reqs').onclick=reqAction;$('reqs2').onclick=reqAction;
 
-function renderAcc(){$('acc').innerHTML=accounts.map(u=>{const pid=(profils.find(x=>x.user_id===u.user_id)||{}).person_id;
-  const opts='<option value="">— aucune fiche —</option>'+[...people].sort((x,y)=>x.name.localeCompare(y.name,'fr')).map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(nomAff(p))}</option>`).join('');
-  return `<div class="row"><div class="name">${esc(u.pseudo)} ${pid?'':'<span class="warn">Pas encore relié</span>'}</div><select data-acc="${u.user_id}">${opts}</select></div>`}).join('')||'<p class="mut">Aucun compte.</p>'}
-$('acc').onchange=async e=>{const u=e.target.dataset.acc;if(!u)return;
-  const{error}=await sb.from('profils').upsert({user_id:u,person_id:e.target.value||null});if(error)return alert(error.message);loadAll()};
-
-async function loadPA(){accSel=$('accu').value||null;
-  if(!accSel){pa=[];return renderAccess()}
-  const r=await sb.from('person_access').select('person_id').eq('user_id',accSel);
-  pa=(r.data||[]).map(x=>x.person_id);renderAccess()}
-function renderAccess(){
-  if(!accSel){$('accbox').innerHTML='<p class="mut">Choisissez un compte.</p>';return}
-  const btns=fam.map(f=>`<button class="x" data-fam="${f.id}">${esc(f.nom)}</button>`).join(' ');
-  const list=[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<label style="display:block;padding:4px 0"><input type="checkbox" data-pa="${p.id}" ${pa.includes(p.id)?'checked':''}> ${esc(nomAff(p))}${p.is_deceased?' †':''}</label>`).join('');
-  $('accbox').innerHTML=`<p>${btns}</p>${list}`}
-async function setPA(ids,on){
-  if(!accSel||!ids.length)return;
-  if(on){const{error}=await sb.from('person_access').upsert(ids.map(id=>({user_id:accSel,person_id:id})));if(error)return alert(error.message)}
-  else{const{error}=await sb.from('person_access').delete().eq('user_id',accSel).in('person_id',ids);if(error)return alert(error.message)}
-  pa=on?[...new Set([...pa,...ids])]:pa.filter(x=>!ids.includes(x));renderAccess()}
-$('accu').onchange=loadPA;
-$('accbox').onchange=e=>{const id=e.target.dataset.pa;if(id)setPA([id],e.target.checked)};
-$('accbox').onclick=e=>{const f=e.target.dataset.fam;if(!f)return;
-  const ids=pf.filter(x=>x.famille_id===f).map(x=>x.person_id);setPA(ids,!ids.every(i=>pa.includes(i)))};
-$('allp').onclick=()=>{const ids=people.map(p=>p.id);setPA(ids,!ids.every(i=>pa.includes(i)))};
-
-function stopEdit(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer';$('cancel').hidden=true}
-$('cancel').onclick=stopEdit;
+/* ---------- personnes ---------- */
+function renderAlist(){const q=$('q').value.trim().toLowerCase();
+  $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}${notes[p.id]?'<span class="note-ico" title="Cette fiche a une note">📝</span>':''}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
+$('q').oninput=renderAlist;
+function openForm(title){$('plist').hidden=true;$('f').hidden=false;$('ftitle').textContent=title;window.scrollTo(0,0)}
+function closeForm(){stopEdit();$('f').hidden=true;$('plist').hidden=false}
+function stopEdit(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer';$('notebloc').open=false}
 function startEdit(p){editing=p.id;
-  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_'))continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
-  setFamForm(p.id);decVis();
-  $('save').textContent='Mettre à jour';$('cancel').hidden=false;$('add').open=true;$('f').scrollIntoView({behavior:'smooth'})}
+  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
+  $('f').elements.note.value=notes[p.id]||'';$('notebloc').open=!!notes[p.id];
+  setFamForm(p.id);decVis();$('save').textContent='Mettre à jour';openForm('Modifier : '+nomAff(p))}
+$('addbtn').onclick=()=>{stopEdit();openForm('Ajouter une personne')};
+$('back').onclick=closeForm;$('cancel').onclick=closeForm;
+$('f').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
 function decVis(){const on=$('f').elements.is_deceased.checked;for(const el of $('f').querySelectorAll('.dec'))el.hidden=!on}
 $('f').elements.is_deceased.onchange=e=>{if(!e.target.checked)for(const el of $('f').querySelectorAll('.dec'))el.value='';decVis()};decVis();
+
 function renderFamForm(){
   const m=$('fammain'),keepM=m.value,keepS=[...$('famsec').querySelectorAll('input:checked')].map(x=>x.value);
   m.innerHTML='<option value="">Famille principale : aucune</option>'+fam.map(f=>`<option value="${f.id}">${esc(f.nom)}</option>`).join('');
@@ -141,6 +177,35 @@ function setFamForm(pid){
   const mine=pid?pf.filter(x=>x.person_id===pid):[],main=mine.find(x=>x.is_primary);
   $('fammain').value=main?main.famille_id:'';
   for(const c of $('famsec').querySelectorAll('input'))c.checked=mine.some(x=>x.famille_id===c.value&&!x.is_primary)}
+async function syncFam(pid,main,sec){
+  const want=[...(main?[{person_id:pid,famille_id:main,is_primary:true}]:[]),...sec.filter(x=>x&&x!==main).map(id=>({person_id:pid,famille_id:id,is_primary:false}))];
+  const cur=pf.filter(x=>x.person_id===pid),key=r=>r.famille_id+(r.is_primary?'*':'');
+  if(want.map(key).sort().join()===cur.map(key).sort().join())return true;
+  const d=await sb.from('person_familles').delete().eq('person_id',pid);if(d.error){alert(d.error.message);return false}
+  if(want.length){const i=await sb.from('person_familles').insert(want);if(i.error){alert(i.error.message);return false}}
+  return true}
+async function saveNote(pid,note){
+  if(note===(notes[pid]||''))return;
+  const r=note?await sb.from('notes_privees').upsert({person_id:pid,note,updated_at:new Date().toISOString()}):await sb.from('notes_privees').delete().eq('person_id',pid);
+  if(r.error)alert(r.error.message)}
+$('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
+  for(const[k,v]of f.entries()){if(k.startsWith('fam_')||k==='note')continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='icone'?v:+v)}
+  for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
+  if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
+  o.name=nomAff(o);
+  if(o.icone)o.icone=o.icone.trim()||null;
+  o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');
+  let pid=editing;
+  if(editing){const{error}=await sb.from('people').update(o).eq('id',editing);if(error)return alert(error.message)}
+  else{const{data,error}=await sb.from('people').insert(o).select('id').single();if(error)return alert(error.message);pid=data.id}
+  if(fam.length&&!(await syncFam(pid,f.get('fam_main'),f.getAll('fam_sec'))))return loadAll();
+  await saveNote(pid,(f.get('note')||'').trim());
+  closeForm();loadAll()};
+$('alist').onclick=async e=>{const t=e.target.dataset;
+  if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
+  if(t.id&&confirm('Supprimer cette personne ?')){await sb.from('people').delete().eq('id',t.id);loadAll()}};
+
+/* ---------- familles ---------- */
 function renderFamCol(){
   $('famcol').innerHTML=fam.map(f=>`<div class="row" style="align-items:center"><input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40" aria-label="Nom de la famille" style="flex:1;min-width:0">
     <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}" aria-label="Couleur de ${esc(f.nom)}">
@@ -149,29 +214,36 @@ $('famcol').onclick=async e=>{const t=e.target.dataset,id=t.save||t.nocol;if(!id
   const nom=$('nom_'+id).value.trim();if(!nom)return alert('Le nom ne peut pas être vide.');
   const upd={nom,couleur:t.save?$('col_'+id).value:null};
   const{error}=await sb.from('familles').update(upd).eq('id',id);if(error)return alert(error.message);loadAll()};
-async function syncFam(pid,main,sec){
-  const want=[...(main?[{person_id:pid,famille_id:main,is_primary:true}]:[]),...sec.filter(x=>x&&x!==main).map(id=>({person_id:pid,famille_id:id,is_primary:false}))];
-  const cur=pf.filter(x=>x.person_id===pid),key=r=>r.famille_id+(r.is_primary?'*':'');
-  if(want.map(key).sort().join()===cur.map(key).sort().join())return true;
-  const d=await sb.from('person_familles').delete().eq('person_id',pid);if(d.error){alert(d.error.message);return false}
-  if(want.length){const i=await sb.from('person_familles').insert(want);if(i.error){alert(i.error.message);return false}}
-  return true}
-$('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
-  for(const[k,v]of f.entries()){if(k.startsWith('fam_'))continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='origin'||k==='icone'?v:+v)}
-  for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
-  if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
-  o.name=nomAff(o);
-  if(o.icone)o.icone=o.icone.trim()||null;
-  o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');o.origin=f.get('origin')||null;
-  if(o.origin==='naissance'&&o.birth_year==null)return alert('Une naissance a besoin d’une année de naissance.');
-  let pid=editing;
-  if(editing){const{error}=await sb.from('people').update(o).eq('id',editing);if(error)return alert(error.message)}
-  else{const{data,error}=await sb.from('people').insert(o).select('id').single();if(error)return alert(error.message);pid=data.id}
-  if(fam.length&&!(await syncFam(pid,f.get('fam_main'),f.getAll('fam_sec'))))return loadAll();
-  stopEdit();loadAll()};
-$('alist').onclick=async e=>{const t=e.target.dataset;
-  if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
-  if(t.id&&confirm('Supprimer cette personne ?')){await sb.from('people').delete().eq('id',t.id);loadAll()}};
+
+/* ---------- comptes ---------- */
+function accessPanel(uid,ids){
+  const btns=fam.map(f=>`<button class="x" data-fam="${f.id}">${esc(f.nom)}</button>`).join(' ');
+  const list=people.map(p=>`<label><input type="checkbox" data-pa="${p.id}" ${ids.includes(p.id)?'checked':''}> ${esc(nomAff(p))}${p.is_deceased?' †':''}</label>`).join('');
+  return `<div class="acces-liste"><p>${btns} <button class="x" data-all="1">Tout cocher</button></p>${list}</div>`}
+function renderAcc(){
+  $('acc').innerHTML=accounts.map(u=>{
+    const pid=(profils.find(x=>x.user_id===u.user_id)||{}).person_id,ids=paAll.filter(x=>x.user_id===u.user_id).map(x=>x.person_id),open=openAcc===u.user_id;
+    const opts='<option value="">— aucune fiche —</option>'+people.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(nomAff(p))}</option>`).join('');
+    return `<div class="carte" data-u="${u.user_id}"><div class="name">${esc(u.pseudo)} ${pid?'':'<span class="warn">Pas encore relié</span>'}</div>
+      <label class="mut">Fiche liée <select data-acc="${u.user_id}">${opts}</select></label>
+      <button class="x" data-open="${u.user_id}" aria-expanded="${open}">${open?'▾':'▸'} Accès : ${ids.length} personne${ids.length>1?'s':''}</button>
+      ${open?accessPanel(u.user_id,ids):''}</div>`}).join('')||'<p class="mut">Aucun compte.</p>'}
+async function setPA(uid,ids,on){
+  if(!uid||!ids.length)return;
+  if(on){const{error}=await sb.from('person_access').upsert(ids.map(id=>({user_id:uid,person_id:id})));if(error)return alert(error.message)}
+  else{const{error}=await sb.from('person_access').delete().eq('user_id',uid).in('person_id',ids);if(error)return alert(error.message)}
+  paAll=on?[...paAll,...ids.filter(id=>!paAll.some(x=>x.user_id===uid&&x.person_id===id)).map(id=>({user_id:uid,person_id:id}))]:paAll.filter(x=>!(x.user_id===uid&&ids.includes(x.person_id)));
+  renderAcc()}
+$('acc').onchange=async e=>{
+  const u=e.target.dataset.acc;
+  if(u){const{error}=await sb.from('profils').upsert({user_id:u,person_id:e.target.value||null});if(error)return alert(error.message);return loadAll()}
+  const id=e.target.dataset.pa,card=e.target.closest('[data-u]');
+  if(id&&card)setPA(card.dataset.u,[id],e.target.checked)};
+$('acc').onclick=e=>{const t=e.target.dataset,card=e.target.closest('[data-u]');if(!card)return;const uid=card.dataset.u;
+  if(t.open){openAcc=openAcc===uid?null:uid;return renderAcc()}
+  const mine=paAll.filter(x=>x.user_id===uid).map(x=>x.person_id);
+  if(t.fam){const ids=pf.filter(x=>x.famille_id===t.fam).map(x=>x.person_id);setPA(uid,ids,!ids.every(i=>mine.includes(i)))}
+  if(t.all){const ids=people.map(p=>p.id);setPA(uid,ids,!ids.every(i=>mine.includes(i)))}};
 
 (async()=>{const w=await who();
   if(!w.session){$('noauth').hidden=false;return}

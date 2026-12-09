@@ -23,7 +23,7 @@
 <div><div class="titre-reg">Apparence</div><div class="carte-reg"><div class="ligne"><label for="theme">Thème</label><select id="theme" aria-label="Thème"></select></div><div class="ligne"><label class="ligne-txt" for="sons">Sons des fiches<small>Un petit clic quand une fiche se retourne</small></label><input type="checkbox" class="interrupteur" id="sons" role="switch"></div></div></div>
 <div><div class="titre-reg">Compte</div><div class="carte-reg"><button class="ligne fleche" id="pwbtn" type="button">Changer mon mot de passe</button><button class="ligne fleche" id="out" type="button">Se déconnecter</button></div></div>
 <div><div class="titre-reg">Aide</div><div class="carte-reg"><button class="ligne fleche" id="ask" type="button">Contacter l’administrateur</button><details class="demandes"><summary class="ligne fleche">Mes demandes <span class="mut" id="reqcount"></span></summary><div id="reqs"></div></details></div></div>
-<div id="adminwrap" hidden><hr style="border:0;border-top:1px solid currentColor;opacity:.25;margin:18px 0"><a href="admin.html" style="display:inline-block;padding:8px 14px;border:1px solid currentColor;border-radius:10px;font:inherit;text-decoration:none;color:inherit">MODE ADMINISTRATEUR</a></div>
+<div id="adminwrap" hidden><hr style="border:0;border-top:1px solid currentColor;opacity:.25;margin:18px 0"><a href="admin.html" id="adminlink" style="display:inline-block;padding:8px 14px;border:1px solid currentColor;border-radius:10px;font:inherit;text-decoration:none;color:inherit">MODE ADMINISTRATEUR</a></div>
 </div>
 </div>
 </main>
@@ -62,7 +62,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261208e"></script>
+<script src="rolodex-commun.js?v=20261208f"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -162,7 +162,7 @@ async function load(){
   render();
   const b=await sb.from('demandes').select('*').order('created_at',{ascending:false});if(!b.error){reqs=b.data;renderReqs()}}
 async function show(){
-  me=await who();$('auth').hidden=!!me.session;$('app').hidden=!me.session;$('adminwrap').hidden=!me.isAdmin;$('help').hidden=!me.session;
+  me=await who();$('auth').hidden=!!me.session;$('app').hidden=!me.session;$('adminwrap').hidden=!me.isAdmin;badgeAdmin();$('help').hidden=!me.session;
   if(me.session)load()}
 sb.auth.getSession().then(show);
 sb.auth.onAuthStateChange((_,s)=>setTimeout(show,0));
@@ -204,6 +204,9 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
     if(!m)o.message='Ajout de '+o.details.name}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
+async function badgeAdmin(){if(!me||!me.isAdmin)return;const r=await sb.from('demandes').select('id',{count:'exact',head:true}).eq('status','ouverte'),n=r.count||0;
+  $('adminlink').textContent=n?`MODE ADMINISTRATEUR (${n})`:'MODE ADMINISTRATEUR';
+  $('vopt').innerHTML='Options'+(n?`<span class="pastille" aria-label="${n} demande${n>1?'s':''} ouverte${n>1?'s':''}">${n}</span>`:'')}
 function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);if(typeof sonJouer==='function')sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
 const onTuile=e=>{const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
