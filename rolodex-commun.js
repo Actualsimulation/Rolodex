@@ -105,8 +105,8 @@ dialog textarea,dialog input,dialog select{width:100%;margin-top:8px}dialog inpu
 dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.ch{text-align:center;font-size:12px}
 .cd{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer;background:var(--card)}
-.cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
+.cd .pt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}.cal-fiches{margin-top:6px}.cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd.f{background:color-mix(in srgb,var(--acc) 13%,var(--card));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.cd.f b{color:var(--acc)}.cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
 
 /* Manuel (aide) */
 dialog#dlgaide{width:min(92vw,520px);max-width:none;padding:0;border-radius:14px;overflow:hidden}

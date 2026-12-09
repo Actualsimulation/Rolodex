@@ -62,7 +62,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261208b"></script>
+<script src="rolodex-commun.js?v=20261208c"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -133,9 +133,9 @@ function renderCal(){
   visible().forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
   let cells='';for(let i=0;i<(new Date(Y,M,1).getDay()+6)%7;i++)cells+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){const l=by[d]||[],isT=now.getFullYear()===Y&&now.getMonth()===M&&now.getDate()===d;
-    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
-  const sel=calSel&&by[calSel]?by[calSel].map(p=>`<div class="row"><div><div class="name">${esc(nomAff(p))}${p.is_deceased?' †':''}</div><div class="mut">${dateFr(p)}</div></div></div>`).join(''):'';
-  $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`}
+    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
+  const sel=calSel&&by[calSel]?`<div class="cal-fiches">${by[calSel].map(p=>tuile(p,nextBday(p,now),now)).join('')}</div>`:'';
+  $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`;ajusterNoms($('cal'))}
 function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('rech').hidden=v==='opt';$('icswrap').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
 $('qs').oninput=render;
@@ -145,8 +145,8 @@ $('tombe').onclick=e=>{e.stopPropagation();const ouvre=$('mt').hidden;$('mt').hi
 $('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setDead(b.dataset.m)};
 document.addEventListener('click',e=>{if(!$('mt').hidden&&!e.target.closest('#mt'))fermeMt()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mt').hidden){fermeMt();$('tombe').focus()}});
-$('cal').onclick=e=>{const b=e.target.closest('button'),c=e.target.closest('[data-day]');
-  if(b&&b.id==='cprev'){cal.setMonth(cal.getMonth()-1);calSel=null}else if(b&&b.id==='cnext'){cal.setMonth(cal.getMonth()+1);calSel=null}else if(c)calSel=+c.dataset.day;else return;renderCal()};
+$('cal').onclick=e=>{if(e.target.closest('.tuile-wrap,[data-ask]'))return onTuile(e);const b=e.target.closest('button'),c=e.target.closest('[data-day]');
+  if(b&&b.id==='cprev'){cal.setMonth(cal.getMonth()-1);calSel=null}else if(b&&b.id==='cnext'){cal.setMonth(cal.getMonth()+1);calSel=null}else if(c)calSel=+c.dataset.day;else return;renderCal();if(c){const f=$('cal').querySelector('.cal-fiches');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})}};
 
 function renderReqs(){
   const open=reqs.filter(r=>r.status==='ouverte').length;
@@ -205,12 +205,14 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
 function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);if(typeof sonJouer==='function')sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
-$('list').onclick=e=>{const b=e.target.closest('[data-ask]');
+const onTuile=e=>{const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
     $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(nomAff(p))}</option>`;$('cperson').value=p.id;
     $('msgtxt').value='';toggleFields();$('dlg').showModal();return}
   const w=e.target.closest('.tuile-wrap');if(w)flip(w)};
-$('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tuile-wrap')){e.preventDefault();flip(e.target)}};
+$('list').onclick=onTuile;
+const onTuileKey=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('tuile-wrap')){e.preventDefault();flip(e.target)}};
+$('list').onkeydown=onTuileKey;$('cal').onkeydown=onTuileKey;
 $('reqs').onclick=async e=>{const d=e.target.dataset.delreq;
   if(d&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',d);load()}};
 
