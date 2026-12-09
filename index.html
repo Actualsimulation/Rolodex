@@ -62,12 +62,12 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js"></script>
+<script src="rolodex-commun.js?v=20261208b"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
 themeSelect($('theme'));
-const sw=$('sons');sw.checked=sonsActifs();sw.onchange=()=>{setSons(sw.checked);if(sw.checked)sonJouer('clic',1)};
+const sw=$('sons');if(typeof sonsActifs==='function'){sw.checked=sonsActifs();sw.onchange=()=>{setSons(sw.checked);if(sw.checked)sonJouer('clic',1)}}else sw.closest('.ligne').hidden=true;
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
 const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre suggestion ou votre question'};
 
@@ -204,7 +204,7 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
     if(!m)o.message='Ajout de '+o.details.name}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
-function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
+function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);if(typeof sonJouer==='function')sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
 $('list').onclick=e=>{const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
     $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(nomAff(p))}</option>`;$('cperson').value=p.id;
