@@ -5,9 +5,8 @@
 <style>
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .top .droite{margin-left:auto;display:flex;align-items:center;gap:6px}
-#tabs{display:flex;gap:2px;position:sticky;top:0;z-index:5;background:var(--bg);margin:6px 0 4px;border-bottom:1px solid var(--line)}
-#tabs button{flex:1;min-width:0;padding:10px 4px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;box-shadow:none;font-weight:700;font-size:.95rem}
-#tabs button.on{border-bottom-color:var(--acc)}
+#tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0}
+@media(max-width:560px){#tabs{gap:3px}#tabs button{flex:1 1 auto;min-width:0;padding:7px 3px;font-size:.8rem}}
 .barre{display:flex;gap:8px;align-items:center;margin:8px 0}
 .barre input{flex:1;min-width:0}
 .carte{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
@@ -16,17 +15,22 @@
 .row>div{min-width:0}
 .row .name,.carte .name,.acces-liste label{overflow-wrap:anywhere}
 @media(max-width:560px){.row{flex-direction:column;align-items:stretch}.row>div:last-child{text-align:left!important;display:flex;flex-wrap:wrap;gap:4px}.row br{display:none}}
-.bloc{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;padding:0 14px}
-.bloc>summary{padding:12px 0}
-.grille{display:grid;grid-template-columns:1fr;gap:8px;padding-bottom:14px}
-.grille input:not([type=checkbox]),.grille select,.grille textarea{width:100%;box-sizing:border-box;font:inherit}
-.grille .w{grid-column:1/-1}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#f h2{margin:6px 0 0}
+#f .sec{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:1rem}
+#f h2+.sec{border-top:0;margin-top:10px;padding-top:0}
+#f label{display:block;margin-top:12px;font-weight:600;font-size:.92rem}
+#f label.chk,#f fieldset label{display:flex;align-items:center;gap:8px;font-weight:400}
+#f input:not([type=checkbox]),#f select,#f textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-weight:400}
+#f fieldset{margin:12px 0 0;border:1px solid var(--line);border-radius:8px}
+#f fieldset label{margin-top:6px}
+#f .aide-champ{margin:4px 0 0;font-size:.85rem}
+#f [hidden]{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .actions .p{flex:1}
 .note-ico{margin-left:4px}
 .acces-liste label{display:block;padding:4px 0}
 </style></head><body><main>
-<div class="top"><a href="index.html">← Retour à l’appli</a><span class="droite"><select id="theme" aria-label="Thème"></select></span></div>
+<div class="top"><a href="index.html">← Retour à l’appli</a><span class="droite"><button id="themebtn" class="x" type="button"></button></span></div>
 <div class="entete"><h1>Mode administrateur</h1><button id="help" class="aide-btn" type="button" aria-label="Aide" title="Aide">?</button></div>
 
 <div id="noauth" hidden><p>Connectez-vous d’abord sur la <a href="index.html">page principale</a>.</p></div>
@@ -35,8 +39,8 @@
 <dialog id="dlgaide">
 <div class="aide-tete"><span class="name">Aide admin</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
 <div class="aide-corps">
-<details name="aide"><summary>📨 Demandes</summary><ul><li>L’onglet Demandes devient rouge quand il y en a d’ouvertes (le bouton « Mode administrateur » de l’appli aussi).</li><li>« pré-remplir l’ajout » remplit le formulaire d’une nouvelle personne.</li><li>« ouvrir la fiche » ouvre la fiche à corriger.</li><li>« marquer traitée » la range dans « Demandes traitées ».</li></ul></details>
-<details name="aide"><summary>👤 Personnes</summary><ul><li>« + Ajouter », ou « modifier » sur une fiche : le formulaire s’ouvre dans son propre écran.</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour la famille » cache l’année et l’âge dans la base.</li><li>L’icône est un emoji, facultatif.</li><li>Notes de l’admin : privées, un 📝 apparaît dans la liste.</li></ul></details>
+<details name="aide"><summary>📨 Demandes</summary><ul><li>L’onglet Demandes devient rouge quand il y en a d’ouvertes (le bouton « Mode administrateur » de l’appli aussi).</li><li>« pré-remplir l’ajout » remplit le formulaire de l’onglet Ajouter.</li><li>« ouvrir la fiche » ouvre la fiche à corriger.</li><li>« marquer traitée » la range dans « Demandes traitées ».</li></ul></details>
+<details name="aide"><summary>➕ Ajouter une personne</summary><ul><li>Onglet Ajouter : un seul formulaire, de haut en bas (Identité, Naissance, Décès, Famille, Affichage).</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour les autres comptes » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>L’icône est un emoji, facultatif.</li></ul></details>\n<details name="aide"><summary>👤 Gérer les personnes</summary><ul><li>Onglet Gérer : recherche, puis « modifier » ou « supprimer ». La famille principale s’affiche sous le nom.</li><li>Les notes de l’admin sont tout en bas du formulaire (ajout et modification) : privées, un 📝 apparaît dans la liste.</li></ul></details>
 <details name="aide"><summary>🎨 Familles</summary><ul><li>Onglet Familles : nom et couleur de chaque famille.</li><li>La « famille principale » d’une fiche lui donne sa couleur ; sans couleur, la fiche reste noire (gris clair en thème sombre).</li><li>« Autres familles » sert aux accès par famille.</li></ul></details>
 <details name="aide"><summary>🔑 Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Onglet Comptes : reliez le compte à sa fiche (sans lien, pas de message de fête).</li><li>Ouvrez « Accès » et cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
 <details name="aide"><summary>🚀 Mettre la page à jour</summary><ul><li>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main.</li><li>Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois).</li><li>Si le JS change, changez le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</li></ul></details>
@@ -46,7 +50,8 @@
 <div id="app" hidden>
 <nav id="tabs" class="onglets" aria-label="Sections">
 <button type="button" data-tab="demandes" class="on">Demandes</button>
-<button type="button" data-tab="personnes">Personnes</button>
+<button type="button" data-tab="ajouter">Ajouter</button>
+<button type="button" data-tab="gerer">Gérer</button>
 <button type="button" data-tab="familles">Familles</button>
 <button type="button" data-tab="comptes">Comptes</button>
 </nav>
@@ -56,40 +61,43 @@
 <details id="reqdone"><summary>Demandes traitées <span class="mut" id="ndone"></span></summary><div id="reqs2"></div></details>
 </section>
 
-<section id="t_personnes" hidden>
-<div id="plist">
-<div class="barre"><input id="q" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom"><button class="p" id="addbtn" type="button">+ Ajouter</button></div>
-<div id="alist"></div>
-</div>
-<form id="f" hidden>
-<button type="button" class="x" id="back">← Retour à la liste</button>
+<section id="t_ajouter" hidden>
+<p id="ok" class="mut" role="status" aria-live="polite"></p>
+<form id="f">
 <h2 id="ftitle">Ajouter une personne</h2>
-<details class="bloc" open><summary>Identité</summary><div class="grille">
-<input name="prenom" placeholder="Prénom" aria-label="Prénom" required>
-<input name="surnom" placeholder="Surnom" aria-label="Surnom" required>
-<input name="initiale" maxlength="6" placeholder="Initiale du nom de famille" aria-label="Initiale du nom de famille" required>
-<input name="icone" maxlength="8" placeholder="Icône (un emoji, facultatif)" aria-label="Icône">
-<select name="gender" aria-label="Genre"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select>
-</div></details>
-<details class="bloc" open><summary>Dates</summary><div class="grille">
-<input name="birth_day" type="number" min="1" max="31" placeholder="Jour de naissance" aria-label="Jour de naissance" required>
-<input name="birth_month" type="number" min="1" max="12" placeholder="Mois de naissance" aria-label="Mois de naissance" required>
-<input name="birth_year" type="number" placeholder="Année de naissance (facultatif)" aria-label="Année de naissance">
-<label class="w"><input type="checkbox" name="is_deceased"> Personne décédée</label>
-<input class="dec" name="death_day" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)" aria-label="Jour du décès">
-<input class="dec" name="death_month" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)" aria-label="Mois du décès">
-<input class="dec" name="death_year" type="number" placeholder="Année du décès (facultatif)" aria-label="Année du décès">
-</div></details>
-<details class="bloc"><summary>Familles et affichage</summary><div class="grille">
-<select class="w" name="fam_main" id="fammain" aria-label="Famille principale"></select>
-<fieldset class="w" id="famsec" style="border:1px solid var(--line);border-radius:8px"><legend class="mut">Autres familles</legend></fieldset>
-<label class="w"><input type="checkbox" name="hide_age"> Masquer l’âge pour la famille</label>
-</div></details>
-<details class="bloc" id="notebloc"><summary>Notes de l’admin (privées)</summary><div class="grille">
-<textarea class="w" name="note" rows="4" maxlength="2000" placeholder="Visible par vous seulement" aria-label="Notes de l’admin"></textarea>
-</div></details>
+<h3 class="sec">Identité</h3>
+<label>Prénom<input name="prenom" required></label>
+<label>Surnom<input name="surnom" required></label>
+<label>Initiale du nom de famille<input name="initiale" maxlength="6" required></label>
+<label>Genre<select name="gender"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select></label>
+<label>Icône (un emoji, facultatif)<input name="icone" maxlength="8"></label>
+<h3 class="sec">Naissance</h3>
+<label>Jour<input name="birth_day" type="number" min="1" max="31" required></label>
+<label>Mois<input name="birth_month" type="number" min="1" max="12" required></label>
+<label>Année (facultatif)<input name="birth_year" type="number"></label>
+<h3 class="sec">Décès</h3>
+<label class="chk"><input type="checkbox" name="is_deceased"> Personne décédée</label>
+<label class="dec">Jour du décès (facultatif)<input name="death_day" type="number" min="1" max="31"></label>
+<label class="dec">Mois du décès (facultatif)<input name="death_month" type="number" min="1" max="12"></label>
+<label class="dec">Année du décès (facultatif)<input name="death_year" type="number"></label>
+<h3 class="sec">Famille</h3>
+<label>Famille principale<select name="fam_main" id="fammain"></select></label>
+<p class="mut aide-champ">La famille principale donne sa couleur à la fiche.</p>
+<fieldset id="famsec"></fieldset>
+<h3 class="sec">Affichage</h3>
+<label class="chk"><input type="checkbox" name="hide_age"> Masquer l’âge pour les autres comptes</label>
+<div id="notebloc"><h3 class="sec">Notes de l’admin (privées)</h3>
+<label>Visible par vous seulement<textarea name="note" rows="4" maxlength="2000"></textarea></label></div>
 <div class="actions"><button class="p" id="save">Enregistrer</button><button type="button" id="cancel">Annuler</button></div>
 </form>
+</section>
+
+<section id="t_gerer" hidden>
+<div id="plist">
+<div class="barre"><input id="q" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom"></div>
+<div id="alist"></div>
+</div>
+<div id="gform" hidden></div>
 </section>
 
 <section id="t_familles" hidden>
@@ -108,7 +116,9 @@
 <script src="rolodex-commun.js?v=20261209g"></script>
 <script>
 let people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
-themeSelect($('theme'));
+const ICONES={auto:'🌓',light:'☀️',dark:'🌙'},ORDRE=['auto','light','dark'];
+function majThemeBtn(){const t=savedTheme(),b=$('themebtn');b.textContent=ICONES[t];b.setAttribute('aria-label','Thème : '+THEMES[t]+' (toucher pour changer)');b.title='Thème : '+THEMES[t]}
+$('themebtn').onclick=()=>{setTheme(ORDRE[(ORDRE.indexOf(savedTheme())+1)%3]);majThemeBtn()};majThemeBtn();
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
 const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 const byName=(a,b)=>nomAff(a).localeCompare(nomAff(b),'fr');
@@ -116,7 +126,7 @@ const byName=(a,b)=>nomAff(a).localeCompare(nomAff(b),'fr');
 /* ---------- onglets ---------- */
 function showTab(t){
   for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
-  for(const s of['demandes','personnes','familles','comptes'])$('t_'+s).hidden=s!==t}
+  for(const s of['demandes','ajouter','gerer','familles','comptes'])$('t_'+s).hidden=s!==t}
 $('tabs').onclick=e=>{const t=e.target.closest('button');if(t&&t.dataset.tab)showTab(t.dataset.tab)};
 $('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
 
@@ -131,7 +141,7 @@ async function loadAll(){
   const pa=await sb.from('person_access').select('*');paAll=pa.data||[];
   const n=await sb.from('notes_privees').select('*');notes=Object.fromEntries((n.data||[]).map(x=>[x.person_id,x.note]));
   renderAlist();renderReqs();renderAcc();renderFamForm();renderFamCol();
-  if(firstLoad){firstLoad=false;showTab(reqs.some(x=>x.status==='ouverte')?'demandes':'personnes')}}
+  if(firstLoad){firstLoad=false;showTab(reqs.some(x=>x.status==='ouverte')?'demandes':'gerer')}}
 
 /* ---------- demandes ---------- */
 function reqRow(r){const open=r.status==='ouverte';
@@ -147,10 +157,10 @@ function renderReqs(){
   $('reqs').innerHTML=open.map(reqRow).join('')||'<p class="mut">Aucune demande ouverte.</p>';
   $('reqs2').innerHTML=done.map(reqRow).join('')||'<p class="mut">Aucune demande traitée.</p>'}
 async function reqAction(e){const t=e.target.dataset;
-  if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};stopEdit();
+  if(t.prefill){const d=reqs.find(r=>r.id===t.prefill).details||{};if(editing)closeEdit();resetForm();
     for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!d[el.name];else el.value=d[el.name]??''}
-    setFamForm(null);decVis();showTab('personnes');openForm('Ajouter une personne');return}
-  if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p){showTab('personnes');startEdit(p)}else alert('Fiche introuvable (déjà supprimée ?).');return}
+    setFamForm(null);decVis();$('ok').textContent='';showTab('ajouter');return}
+  if(t.fix){const r=reqs.find(x=>x.id===t.fix),p=people.find(x=>x.id===r.person_id);if(p){showTab('gerer');startEdit(p)}else alert('Fiche introuvable (déjà supprimée ?).');return}
   if(t.done){await sb.from('demandes').update({status:'traitee'}).eq('id',t.done);return loadAll()}
   if(t.delreq&&confirm('Supprimer cette demande ?')){await sb.from('demandes').delete().eq('id',t.delreq);loadAll()}}
 $('reqs').onclick=reqAction;$('reqs2').onclick=reqAction;
@@ -161,23 +171,22 @@ function famLigne(p){const x=pf.find(r=>r.person_id===p.id&&r.is_primary),f=x&&f
 function renderAlist(){const q=$('q').value.trim().toLowerCase();
   $('alist').innerHTML=people.filter(p=>!q||nomAff(p).toLowerCase().includes(q)).map(p=>`<div class="row"><div><div class="name">${p.icone?esc(p.icone)+' ':''}${esc(nomAff(p))}${p.is_deceased?' †':''}${notes[p.id]?'<span class="note-ico" title="Cette fiche a une note">📝</span>':''}</div>${famLigne(p)}</div><div><button class="x" data-edit="${p.id}">modifier</button> <button class="x" data-id="${p.id}">supprimer</button></div></div>`).join('')||'<p class="mut">Personne.</p>'}
 $('q').oninput=renderAlist;
-function openForm(title){$('plist').hidden=true;$('f').hidden=false;$('ftitle').textContent=title;window.scrollTo(0,0)}
-function closeForm(){stopEdit();$('f').hidden=true;$('plist').hidden=false}
-function stopEdit(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer';$('notebloc').open=false}
-function startEdit(p){editing=p.id;
-  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
-  $('f').elements.note.value=notes[p.id]||'';$('notebloc').open=!!notes[p.id];
-  setFamForm(p.id);decVis();$('save').textContent='Mettre à jour';openForm('Modifier : '+nomAff(p))}
-$('addbtn').onclick=()=>{stopEdit();openForm('Ajouter une personne')};
-$('back').onclick=closeForm;$('cancel').onclick=closeForm;
-$('f').addEventListener('invalid',e=>{const d=e.target.closest('details');if(d)d.open=true},true);
 function decVis(){const on=$('f').elements.is_deceased.checked;for(const el of $('f').querySelectorAll('.dec'))el.hidden=!on}
-$('f').elements.is_deceased.onchange=e=>{if(!e.target.checked)for(const el of $('f').querySelectorAll('.dec'))el.value='';decVis()};decVis();
+$('f').elements.is_deceased.onchange=e=>{if(!e.target.checked)for(const el of $('f').querySelectorAll('.dec input'))el.value='';decVis()};decVis();
+function resetForm(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer'}
+function mountAdd(){$('t_ajouter').appendChild($('f'));$('ftitle').textContent='Ajouter une personne';$('notebloc').hidden=false}
+function closeEdit(){resetForm();mountAdd();$('gform').hidden=true;$('plist').hidden=false}
+function startEdit(p){resetForm();editing=p.id;
+  $('gform').appendChild($('f'));$('plist').hidden=true;$('gform').hidden=false;$('notebloc').hidden=false;$('ftitle').textContent='Modifier : '+nomAff(p);
+  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
+  $('f').elements.note.value=notes[p.id]||'';
+  setFamForm(p.id);decVis();$('save').textContent='Mettre à jour';window.scrollTo(0,0)}
+$('cancel').onclick=()=>{if(editing)closeEdit();else{resetForm();$('ok').textContent=''}};
 
 function renderFamForm(){
   const m=$('fammain'),keepM=m.value,keepS=[...$('famsec').querySelectorAll('input:checked')].map(x=>x.value);
   m.innerHTML='<option value="">Famille principale : aucune</option>'+fam.map(f=>`<option value="${f.id}">${esc(f.nom)}</option>`).join('');
-  $('famsec').innerHTML='<legend class="mut">Autres familles</legend>'+fam.map(f=>`<label style="display:inline-block;margin:2px 12px 2px 0"><input type="checkbox" name="fam_sec" value="${f.id}"> ${esc(f.nom)}</label>`).join('');
+  $('famsec').innerHTML='<legend class="mut">Autres familles (pour les accès)</legend>'+fam.map(f=>`<label><input type="checkbox" name="fam_sec" value="${f.id}"> ${esc(f.nom)}</label>`).join('');
   m.value=keepM;for(const c of $('famsec').querySelectorAll('input'))c.checked=keepS.includes(c.value)}
 function setFamForm(pid){
   const mine=pid?pf.filter(x=>x.person_id===pid):[],main=mine.find(x=>x.is_primary);
@@ -206,7 +215,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={}
   else{const{data,error}=await sb.from('people').insert(o).select('id').single();if(error)return alert(error.message);pid=data.id}
   if(fam.length&&!(await syncFam(pid,f.get('fam_main'),f.getAll('fam_sec'))))return loadAll();
   await saveNote(pid,(f.get('note')||'').trim());
-  closeForm();loadAll()};
+  const label=nomAff(o);if(editing)closeEdit();else{resetForm();$('ok').textContent='✓ Ajouté : '+label;window.scrollTo(0,0)}
+  loadAll()};
 $('alist').onclick=async e=>{const t=e.target.dataset;
   if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
   if(t.id&&confirm('Supprimer cette personne ?')){await sb.from('people').delete().eq('id',t.id);loadAll()}};
