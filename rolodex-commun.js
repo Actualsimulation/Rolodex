@@ -59,7 +59,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajusterNom
 const signe=(d,m)=>{const S=[['♒','Verseau'],['♓','Poissons'],['♈','Bélier'],['♉','Taureau'],['♊','Gémeaux'],['♋','Cancer'],['♌','Lion'],['♍','Vierge'],['♎','Balance'],['♏','Scorpion'],['♐','Sagittaire'],['♑','Capricorne']],B=[20,19,21,20,21,21,23,23,23,23,22,22];
   const i=d>=B[m-1]?m-1:(m+10)%12;return[S[i][0]+'\uFE0F',S[i][1]]};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const THEMES={auto:'Automatique (appareil)',light:'Multicolore clair',dark:'Multicolore sombre'};
+const THEMES={auto:'Auto',light:'Clair',dark:'Sombre'};
 const DEFAULT_THEME='auto',THEME_KEY='rolodex_theme_mode';
 const mqDark=window.matchMedia('(prefers-color-scheme: dark)');
 function savedTheme(){let v;try{v=localStorage.getItem(THEME_KEY)}catch(e){}return THEMES[v]?v:DEFAULT_THEME}

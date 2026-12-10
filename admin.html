@@ -11,10 +11,15 @@
 .barre input{flex:1;min-width:0}
 .carte{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;margin:10px 0;box-shadow:var(--shadow)}
 .carte label.mut{display:block;margin:6px 0}
-.carte select{width:100%;max-width:100%;min-width:0}
+.carte select,.carte input:not([type=color]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.carte input[type=color]{width:48px;height:40px;padding:2px}
+.fam-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.fam-actions label{margin:0;display:flex;align-items:center;gap:6px}
+#t_familles,#t_comptes{padding-bottom:32px}
 .row>div{min-width:0}
 .row .name,.carte .name,.acces-liste label{overflow-wrap:anywhere}
 @media(max-width:560px){.row{flex-direction:column;align-items:stretch}.row>div:last-child{text-align:left!important;display:flex;flex-wrap:wrap;gap:4px}.row br{display:none}}
+#f{display:block;margin:12px 0}
 #f h2{margin:6px 0 0}
 #f .sec{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:1rem}
 #f h2+.sec{border-top:0;margin-top:10px;padding-top:0}
@@ -49,14 +54,14 @@
 
 <div id="app" hidden>
 <nav id="tabs" class="onglets" aria-label="Sections">
-<button type="button" data-tab="demandes" class="on">Demandes</button>
+<button type="button" data-tab="gerer" class="on">Gérer</button>
 <button type="button" data-tab="ajouter">Ajouter</button>
-<button type="button" data-tab="gerer">Gérer</button>
 <button type="button" data-tab="familles">Familles</button>
 <button type="button" data-tab="comptes">Comptes</button>
+<button type="button" data-tab="demandes">Demandes</button>
 </nav>
 
-<section id="t_demandes">
+<section id="t_demandes" hidden>
 <div id="reqs"></div>
 <details id="reqdone"><summary>Demandes traitées <span class="mut" id="ndone"></span></summary><div id="reqs2"></div></details>
 </section>
@@ -92,7 +97,7 @@
 </form>
 </section>
 
-<section id="t_gerer" hidden>
+<section id="t_gerer">
 <div id="plist">
 <div class="barre"><input id="q" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom"></div>
 <div id="alist"></div>
@@ -113,7 +118,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261209g"></script>
+<script src="rolodex-commun.js?v=20261210h"></script>
 <script>
 let people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
 const ICONES={auto:'🌓',light:'☀️',dark:'🌙'},ORDRE=['auto','light','dark'];
@@ -223,9 +228,9 @@ $('alist').onclick=async e=>{const t=e.target.dataset;
 
 /* ---------- familles ---------- */
 function renderFamCol(){
-  $('famcol').innerHTML=fam.map(f=>`<div class="row" style="align-items:center"><input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40" aria-label="Nom de la famille" style="flex:1;min-width:0">
-    <span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}" aria-label="Couleur de ${esc(f.nom)}">
-    <button class="x" data-save="${f.id}">enregistrer</button><button class="x" data-nocol="${f.id}">sans couleur</button></span></div>`).join('')||'<p class="mut">Aucune famille.</p>'}
+  $('famcol').innerHTML=fam.map(f=>`<div class="carte"><label class="mut">Nom<input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40"></label>
+    <div class="fam-actions"><label class="mut">Couleur <input type="color" id="col_${f.id}" value="${/^#[0-9a-f]{6}$/i.test(f.couleur||'')?f.couleur:'#000000'}"></label>
+    <button class="x" data-save="${f.id}">Enregistrer</button><button class="x" data-nocol="${f.id}">Sans couleur</button></div></div>`).join('')||'<p class="mut">Aucune famille.</p>'}
 $('famcol').onclick=async e=>{const t=e.target.dataset,id=t.save||t.nocol;if(!id)return;
   const nom=$('nom_'+id).value.trim();if(!nom)return alert('Le nom ne peut pas être vide.');
   const upd={nom,couleur:t.save?$('col_'+id).value:null};
