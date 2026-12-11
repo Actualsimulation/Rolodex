@@ -45,9 +45,10 @@
 <div class="aide-tete"><span class="name">Aide admin</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
 <div class="aide-corps">
 <details name="aide"><summary>📨 Demandes</summary><ul><li>L’onglet Demandes devient rouge quand il y en a d’ouvertes (le bouton « Mode administrateur » de l’appli aussi).</li><li>« pré-remplir l’ajout » remplit le formulaire de l’onglet Ajouter.</li><li>« ouvrir la fiche » ouvre la fiche à corriger.</li><li>« marquer traitée » la range dans « Demandes traitées ».</li></ul></details>
-<details name="aide"><summary>➕ Ajouter une personne</summary><ul><li>Onglet Ajouter : un seul formulaire, de haut en bas (Identité, Naissance, Décès, Famille, Affichage).</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour les autres comptes » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>L’icône est un emoji, facultatif.</li></ul></details>\n<details name="aide"><summary>👤 Gérer les personnes</summary><ul><li>Onglet Gérer : recherche, puis « modifier » ou « supprimer ». La famille principale s’affiche sous le nom.</li><li>Les notes de l’admin sont tout en bas du formulaire (ajout et modification) : privées, un 📝 apparaît dans la liste.</li></ul></details>
+<details name="aide"><summary>➕ Ajouter une personne</summary><ul><li>Onglet Ajouter : un seul formulaire, de haut en bas (Identité, Naissance, Décès, Famille, Affichage).</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour les autres comptes » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>Accès : une nouvelle personne est visible par tous les comptes, y compris ceux que vous créerez plus tard. Cochez « Limiter l’accès » pour qu’elle ne soit visible que par vous ; donnez ensuite l’accès dans l’onglet Comptes.</li></ul></details>
+<details name="aide"><summary>👤 Gérer les personnes</summary><ul><li>Onglet Gérer : recherche, puis « modifier » ou « supprimer ». La famille principale s’affiche sous le nom.</li><li>Les notes de l’admin sont tout en bas du formulaire (ajout et modification) : privées, un 📝 apparaît dans la liste.</li></ul></details>
 <details name="aide"><summary>🎨 Familles</summary><ul><li>Onglet Familles : nom et couleur de chaque famille.</li><li>La « famille principale » d’une fiche lui donne sa couleur ; sans couleur, la fiche reste noire (gris clair en thème sombre).</li><li>« Autres familles » sert aux accès par famille.</li></ul></details>
-<details name="aide"><summary>🔑 Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Onglet Comptes : reliez le compte à sa fiche (sans lien, pas de message de fête).</li><li>Ouvrez « Accès » et cochez les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
+<details name="aide"><summary>🔑 Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Le nouveau compte voit tout de suite toutes les personnes non limitées.</li><li>Onglet Comptes : reliez le compte à sa fiche (sans lien, pas de message de fête).</li><li>Ouvrez « Accès » pour ajuster les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
 <details name="aide"><summary>🚀 Mettre la page à jour</summary><ul><li>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main.</li><li>Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois).</li><li>Si le JS change, changez le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</li></ul></details>
 <details name="aide"><summary>🔒 Données et sécurité</summary><ul><li>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</li><li>La table complète n’est lisible que par vous ; la famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</li></ul></details>
 </div></dialog>
@@ -91,6 +92,9 @@
 <fieldset id="famsec"></fieldset>
 <h3 class="sec">Affichage</h3>
 <label class="chk"><input type="checkbox" name="hide_age"> Masquer l’âge pour les autres comptes</label>
+<div id="accesbloc"><h3 class="sec">Accès</h3>
+<label class="chk"><input type="checkbox" name="limit_access"> Limiter l’accès</label>
+<p class="mut aide-champ">Décoché : la personne est visible par tous les comptes. Coché : visible par vous seulement, vous donnez ensuite l’accès dans l’onglet Comptes.</p></div>
 <div id="notebloc"><h3 class="sec">Notes de l’admin (privées)</h3>
 <label>Visible par vous seulement<textarea name="note" rows="4" maxlength="2000"></textarea></label></div>
 <div class="actions"><button class="p" id="save">Enregistrer</button><button type="button" id="cancel">Annuler</button></div>
@@ -179,11 +183,11 @@ $('q').oninput=renderAlist;
 function decVis(){const on=$('f').elements.is_deceased.checked;for(const el of $('f').querySelectorAll('.dec'))el.hidden=!on}
 $('f').elements.is_deceased.onchange=e=>{if(!e.target.checked)for(const el of $('f').querySelectorAll('.dec input'))el.value='';decVis()};decVis();
 function resetForm(){editing=null;$('f').reset();setFamForm(null);decVis();$('save').textContent='Enregistrer'}
-function mountAdd(){$('t_ajouter').appendChild($('f'));$('ftitle').textContent='Ajouter une personne';$('notebloc').hidden=false}
+function mountAdd(){$('t_ajouter').appendChild($('f'));$('ftitle').textContent='Ajouter une personne';$('notebloc').hidden=false;$('accesbloc').hidden=false}
 function closeEdit(){resetForm();mountAdd();$('gform').hidden=true;$('plist').hidden=false}
 function startEdit(p){resetForm();editing=p.id;
-  $('gform').appendChild($('f'));$('plist').hidden=true;$('gform').hidden=false;$('notebloc').hidden=false;$('ftitle').textContent='Modifier : '+nomAff(p);
-  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note')continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
+  $('gform').appendChild($('f'));$('plist').hidden=true;$('gform').hidden=false;$('notebloc').hidden=false;$('accesbloc').hidden=true;$('ftitle').textContent='Modifier : '+nomAff(p);
+  for(const el of $('f').elements){if(!el.name||el.name.startsWith('fam_')||el.name==='note'||el.name==='limit_access')continue;if(el.type==='checkbox')el.checked=!!p[el.name];else el.value=p[el.name]??''}
   $('f').elements.note.value=notes[p.id]||'';
   setFamForm(p.id);decVis();$('save').textContent='Mettre à jour';window.scrollTo(0,0)}
 $('cancel').onclick=()=>{if(editing)closeEdit();else{resetForm();$('ok').textContent=''}};
@@ -209,18 +213,23 @@ async function saveNote(pid,note){
   const r=note?await sb.from('notes_privees').upsert({person_id:pid,note,updated_at:new Date().toISOString()}):await sb.from('notes_privees').delete().eq('person_id',pid);
   if(r.error)alert(r.error.message)}
 $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={};
-  for(const[k,v]of f.entries()){if(k.startsWith('fam_')||k==='note')continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='icone'?v:+v)}
+  for(const[k,v]of f.entries()){if(k.startsWith('fam_')||k==='note'||k==='limit_access')continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='icone'?v:+v)}
   for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
   if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
   o.name=nomAff(o);
   if(o.icone)o.icone=o.icone.trim()||null;
-  o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');
+  o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');if(!editing)o.acces_limite=!!f.get('limit_access');
   let pid=editing;
   if(editing){const{error}=await sb.from('people').update(o).eq('id',editing);if(error)return alert(error.message)}
   else{const{data,error}=await sb.from('people').insert(o).select('id').single();if(error)return alert(error.message);pid=data.id}
   if(fam.length&&!(await syncFam(pid,f.get('fam_main'),f.getAll('fam_sec'))))return loadAll();
   await saveNote(pid,(f.get('note')||'').trim());
-  const label=nomAff(o);if(editing)closeEdit();else{resetForm();$('ok').textContent='✓ Ajouté : '+label;window.scrollTo(0,0)}
+  let accesMsg='';
+  if(!editing){
+    if(f.get('limit_access'))accesMsg=' · accès limité (vous seulement)';
+    else{const rows=accounts.map(u=>({user_id:u.user_id,person_id:pid}));
+      if(rows.length){const r=await sb.from('person_access').upsert(rows);if(r.error)alert('La personne est ajoutée, mais l’accès n’a pas pu être donné : '+r.error.message);else accesMsg=` · visible par ${rows.length} compte${rows.length>1?'s':''}`}}}
+  const label=nomAff(o);if(editing)closeEdit();else{resetForm();$('ok').textContent='✓ Ajouté : '+label+accesMsg;window.scrollTo(0,0)}
   loadAll()};
 $('alist').onclick=async e=>{const t=e.target.dataset;
   if(t.edit){startEdit(people.find(p=>p.id===t.edit));return}
