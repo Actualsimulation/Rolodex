@@ -156,7 +156,7 @@ async function loadAll(){
 function reqRow(r){const open=r.status==='ouverte';
   return `<div class="row"><div>
     <div class="name">${esc(TYPES[r.type]||'Demande')}${r.person_name?' · '+esc(r.person_name):''} <span class="mut">· ${esc(r.author||'')}</span></div>
-    <div>${esc(r.message)}</div>${r.type==='ajout'&&r.details?`<div class="mut">${esc(r.details.name||nomAff(r.details))} · ${esc(r.details.birth_day)}/${esc(r.details.birth_month)}${r.details.birth_year?'/'+esc(r.details.birth_year):''}${r.details.is_deceased?' · décédé(e)':''}</div>`:''}
+    <div>${esc(r.message)}</div>${r.type==='ajout'&&r.details?`<div class="mut">${esc(nomAff(r.details))} · ${esc(r.details.birth_day)}/${esc(r.details.birth_month)}${r.details.birth_year?'/'+esc(r.details.birth_year):''}${r.details.is_deceased?' · décédé(e)':''}</div>`:''}
     <div class="mut">${new Date(r.created_at).toLocaleString('fr-CA')}</div></div>
     <div style="text-align:right">${r.type==='ajout'&&r.details?`<button class="x" data-prefill="${r.id}">pré-remplir l’ajout</button><br>`:''}${r.type==='correction'&&r.person_id?`<button class="x" data-fix="${r.id}">ouvrir la fiche</button><br>`:''}${open?`<button class="x" data-done="${r.id}">marquer traitée</button><br>`:''}<button class="x" data-delreq="${r.id}">supprimer</button></div></div>`}
 function renderReqs(){
@@ -216,7 +216,6 @@ $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={}
   for(const[k,v]of f.entries()){if(k.startsWith('fam_')||k==='note'||k==='limit_access')continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='icone'?v:+v)}
   for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
   if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
-  o.name=nomAff(o);
   if(o.icone)o.icone=o.icone.trim()||null;
   o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');if(!editing)o.acces_limite=!!f.get('limit_access');
   let pid=editing;

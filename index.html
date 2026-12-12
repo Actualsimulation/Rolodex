@@ -118,7 +118,7 @@ function render(){
   const now=new Date(),vis=visible(),hid=deadMode==='vivants'?people.filter(p=>p.is_deceased).length:0;
   const me2=myPid&&people.find(x=>x.id===myPid);
   $('hello').innerHTML=me2&&nextBday(me2,now).days===0?`<div class="row today"><div class="hero">Bonne fête, ${esc(nick(me2))}!</div></div>`:'';
-  const rows=vis.map(p=>({p,n:nextBday(p,now)})).sort((a,b)=>a.n.days-b.n.days||a.p.name.localeCompare(b.p.name,'fr'));
+  const rows=vis.map(p=>({p,n:nextBday(p,now)})).sort((a,b)=>a.n.days-b.n.days||nomAff(a.p).localeCompare(nomAff(b.p),'fr'));
   let out='',last='';
   for(const{p,n}of rows){
     const g=cap(n.d.toLocaleDateString('fr-CA',n.d.getFullYear()!==now.getFullYear()?{month:'long',year:'numeric'}:{month:'long'}));
@@ -191,7 +191,7 @@ function chkAsk(){const t=$('ctype').value;let ok=!!t;
   else if(t)ok=!!$('msgtxt').value.trim();
   $('send').disabled=!ok}
 $('ask').onclick=()=>{$('ctype').value='';$('msgtxt').value='';
-  $('cperson').innerHTML='<option value="">Choisissez une fiche…</option>'+[...people].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<option value="${p.id}">${esc(nomAff(p))}</option>`).join('');
+  $('cperson').innerHTML='<option value="">Choisissez une fiche…</option>'+[...people].sort((a,b)=>nomAff(a).localeCompare(nomAff(b),'fr')).map(p=>`<option value="${p.id}">${esc(nomAff(p))}</option>`).join('');
   for(const el of $('ca').querySelectorAll('input,select')){if(el.type==='checkbox')el.checked=false;else el.value=el.id==='a_gender'?'x':''}
   toggleFields();$('dlg').showModal()};
 $('ctype').onchange=toggleFields;
@@ -201,8 +201,8 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
   if(t==='correction'){const p=people.find(x=>x.id===$('cperson').value);o.person_id=p.id;o.person_name=nomAff(p)}
   if(t==='ajout'){const n=v=>v===''?null:+v;
     const pr=$('a_pre').value.trim(),su=$('a_sur').value.trim(),ini=$('a_ini').value.trim().replace(/\.$/,'');
-     o.details={prenom:pr,surnom:su,initiale:ini,name:nomAff({prenom:pr,surnom:su,initiale:ini}),gender:$('a_gender').value,birth_day:n($('a_bd').value),birth_month:n($('a_bm').value),birth_year:n($('a_by').value),is_deceased:$('a_dec').checked,death_day:n($('a_dd').value),death_month:n($('a_dm').value),death_year:n($('a_dy').value)};
-    if(!m)o.message='Ajout de '+o.details.name}
+     o.details={prenom:pr,surnom:su,initiale:ini,gender:$('a_gender').value,birth_day:n($('a_bd').value),birth_month:n($('a_bm').value),birth_year:n($('a_by').value),is_deceased:$('a_dec').checked,death_day:n($('a_dd').value),death_month:n($('a_dm').value),death_year:n($('a_dy').value)};
+    if(!m)o.message='Ajout de '+nomAff(o.details)}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};
 
 async function badgeAdmin(){if(!me||!me.isAdmin)return;const r=await sb.from('demandes').select('id',{count:'exact',head:true}).eq('status','ouverte'),n=r.count||0;
