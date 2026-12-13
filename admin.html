@@ -13,12 +13,19 @@
 .carte label.mut{display:block;margin:6px 0}
 .carte select,.carte input:not([type=color]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .carte input[type=color]{width:48px;height:40px;padding:2px}
-.pastilles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .pastille-c{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--c);position:relative;box-shadow:none}
-.pastille-c.sans{background:linear-gradient(135deg,transparent 46%,var(--mut) 47% 53%,transparent 54%),var(--card)}
 .pastille-c[aria-checked=true]{outline:3px solid var(--fg);outline-offset:2px}
 .pastille-c[aria-checked=true]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
-.pastille-c.sans[aria-checked=true]::after{color:var(--fg);text-shadow:none}
+.coul-btn{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;margin-top:4px}
+.coul-btn .fam-coul-nom{flex:1;font-weight:600}
+.coul-pt{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);flex:none}
+.pastille-c:disabled{opacity:.3;cursor:not-allowed}
+#dlgcoul{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:16px;width:min(92vw,440px);box-sizing:border-box}
+#dlgcoul::backdrop{background:rgba(0,0,0,.5)}
+#dlgcoul h3{margin:0 0 4px}
+.coul-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:10px 6px;margin:12px 0}
+.coul-cell{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.coul-cell span{font-size:.72rem;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fam-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
 .fam-actions label{margin:0;display:flex;align-items:center;gap:6px}
 #t_familles,#t_comptes{padding-bottom:32px}
@@ -53,7 +60,7 @@
 <details name="aide"><summary>📨 Demandes</summary><ul><li>L’onglet Demandes devient rouge quand il y en a d’ouvertes (le bouton « Mode administrateur » de l’appli aussi).</li><li>« pré-remplir l’ajout » remplit le formulaire de l’onglet Ajouter.</li><li>« ouvrir la fiche » ouvre la fiche à corriger.</li><li>« marquer traitée » la range dans « Demandes traitées ».</li></ul></details>
 <details name="aide"><summary>➕ Ajouter une personne</summary><ul><li>Onglet Ajouter : un seul formulaire, de haut en bas (Identité, Naissance, Décès, Famille, Affichage).</li><li>Prénom, surnom et initiale sont obligatoires, ainsi que le jour et le mois de naissance. L’année et le décès sont facultatifs.</li><li>« Masquer l’âge pour les autres comptes » cache l’année et l’âge dans la base, pas seulement dans la page.</li><li>Accès : une nouvelle personne est visible par tous les comptes, y compris ceux que vous créerez plus tard. Cochez « Limiter l’accès » pour qu’elle ne soit visible que par vous ; donnez ensuite l’accès dans l’onglet Comptes.</li></ul></details>
 <details name="aide"><summary>👤 Gérer les personnes</summary><ul><li>Onglet Gérer : recherche, puis « modifier » ou « supprimer ». La famille principale s’affiche sous le nom.</li><li>Les notes de l’admin sont tout en bas du formulaire (ajout et modification) : privées, un 📝 apparaît dans la liste.</li></ul></details>
-<details name="aide"><summary>🎨 Familles</summary><ul><li>Onglet Familles : nom de chaque famille et une couleur à toucher parmi 12 (la pastille barrée = sans couleur). Touchez « Enregistrer » pour garder le changement.</li><li>La « famille principale » d’une fiche lui donne sa couleur ; sans couleur, la fiche reste noire (gris clair en thème sombre).</li><li>« Autres familles » sert aux accès par famille.</li></ul></details>
+<details name="aide"><summary>🎨 Familles</summary><ul><li>Onglet Familles : nom de chaque famille et sa couleur. Touchez la couleur pour ouvrir la palette de 12 ; celles déjà prises par une autre famille sont grisées. Touchez « Enregistrer » pour garder le changement.</li><li>La « famille principale » d’une fiche lui donne sa couleur ; une fiche sans famille reste noire (gris clair en thème sombre).</li><li>« Autres familles » sert aux accès par famille.</li></ul></details>
 <details name="aide"><summary>🔑 Créer un compte famille</summary><ol><li>Supabase → Authentication → Users → Add user → Create new user.</li><li>Identifiant@rolodex.invalid, mot de passe de 12 caractères ou plus, Auto Confirm User coché.</li><li>Le nouveau compte voit tout de suite toutes les personnes non limitées.</li><li>Onglet Comptes : reliez le compte à sa fiche (sans lien, pas de message de fête).</li><li>Ouvrez « Accès » pour ajuster les personnes visibles (« Tout cocher » pour toutes, y compris les décédés).</li></ol></details>
 <details name="aide"><summary>🚀 Mettre la page à jour</summary><ul><li>GitHub → dépôt Rolodex → + → Upload files → index.html, admin.html et rolodex-commun.js → Commit changes sur main.</li><li>Attendez 1 à 2 minutes, puis Ctrl+F5 (sur téléphone : rechargez deux fois).</li><li>Si le JS change, changez le numéro de version dans « rolodex-commun.js?v=… » de index.html et admin.html.</li></ul></details>
 <details name="aide"><summary>🔒 Données et sécurité</summary><ul><li>Les fiches de départ portent « alpha » en note interne : elles servent à les repérer, pas à les supprimer.</li><li>La table complète n’est lisible que par vous ; la famille passe par une fonction qui applique les accès et cache l’âge quand c’est demandé.</li></ul></details>
@@ -116,7 +123,7 @@
 </section>
 
 <section id="t_familles" hidden>
-<p class="mut">La couleur de la famille principale colore la fiche. Sans couleur, la fiche reste noire (gris clair en thème sombre).</p>
+<p class="mut">La couleur de la famille principale colore la fiche (une fiche sans famille reste noire, gris clair en thème sombre). Deux familles ne peuvent pas avoir la même couleur.</p>
 <p id="okfam" class="mut" role="status" aria-live="polite"></p>
 <div id="famcol"></div>
 </section>
@@ -128,6 +135,7 @@
 </div>
 </main>
 
+<dialog id="dlgcoul"><h3 id="coul-titre"></h3><p class="mut">Les couleurs déjà prises par une autre famille sont grisées.</p><div id="coul-grille" class="coul-grille" role="radiogroup" aria-label="Couleurs"></div><div class="actions"><button type="button" id="coul-annuler">Annuler</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="rolodex-commun.js?v=20261210h"></script>
 <script>
@@ -245,23 +253,31 @@ $('alist').onclick=async e=>{const t=e.target.dataset;
 const PALETTE=[['Vert','#008000'],['Bleu foncé','#001bb3'],['Brun','#804000'],['Violet','#400080'],['Jaune','#ffff00'],['Bleu pâle','#b9def7'],['Rouge','#e60000'],['Orange','#ff8000'],['Rose','#ff66b2'],['Turquoise','#00a8a8'],['Lavande','#b388ff'],['Ardoise','#5c7080']];
 const nomCouleur=h=>h?(PALETTE.find(([,x])=>x===h)||['Couleur actuelle'])[0]:'Aucune';
 function renderFamCol(){
-  $('famcol').innerHTML=fam.map(f=>{
-    const cur=(f.couleur||'').toLowerCase(),sw=[...PALETTE,...(cur&&!PALETTE.some(([,h])=>h===cur)?[['Couleur actuelle',cur]]:[])];
+  $('famcol').innerHTML=fam.map(f=>{const cur=(f.couleur||'').toLowerCase();
     return `<div class="carte" data-fam="${f.id}" data-couleur="${esc(cur)}"><label class="mut">Nom<input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40"></label>
-    <div class="mut" style="margin-top:10px">Couleur : <b class="fam-coul-nom">${esc(nomCouleur(cur))}</b></div>
-    <div class="pastilles" role="radiogroup" aria-label="Couleur de ${esc(f.nom)}">
-      <button type="button" role="radio" class="pastille-c sans" data-c="" aria-checked="${!cur}" aria-label="Sans couleur" title="Sans couleur"></button>
-      ${sw.map(([n,h])=>`<button type="button" role="radio" class="pastille-c" data-c="${h}" aria-checked="${h===cur}" aria-label="${n}" title="${n}" style="--c:${h}"></button>`).join('')}
-    </div>
+    <div class="mut" style="margin-top:10px">Couleur</div>
+    <button type="button" class="coul-btn" data-pick="${f.id}" aria-haspopup="dialog"><span class="coul-pt" style="background:${cur||'transparent'}"></span><span class="fam-coul-nom">${esc(nomCouleur(cur))}</span><span aria-hidden="true">▾</span></button>
     <div class="fam-actions"><button class="x" data-save="${f.id}">Enregistrer</button></div></div>`}).join('')||'<p class="mut">Aucune famille.</p>'}
+let pickId=null;
+function ouvrirCoul(id){pickId=id;
+  const card=document.querySelector(`#famcol [data-fam="${id}"]`),cur=card.dataset.couleur,prises={};
+  for(const c of document.querySelectorAll('#famcol [data-fam]'))if(c.dataset.fam!==id&&c.dataset.couleur)prises[c.dataset.couleur]=c.querySelector('input').value.trim()||'une autre famille';
+  $('coul-titre').textContent='Couleur de la famille '+(card.querySelector('input').value.trim()||'');
+  $('coul-grille').innerHTML=PALETTE.map(([n,h])=>{const par=prises[h];
+    return `<div class="coul-cell"><button type="button" role="radio" class="pastille-c" data-c="${h}" style="--c:${h}" aria-checked="${h===cur}" aria-label="${esc(n)}${par?' (déjà utilisée par '+esc(par)+')':''}" ${par?'disabled':''}></button><span title="${par?'Déjà utilisée par '+esc(par):esc(n)}">${esc(par||n)}</span></div>`}).join('');
+  $('dlgcoul').showModal()}
+$('coul-grille').onclick=e=>{const b=e.target.closest('.pastille-c');if(!b||b.disabled)return;
+  const card=document.querySelector(`#famcol [data-fam="${pickId}"]`);card.dataset.couleur=b.dataset.c;
+  card.querySelector('.coul-pt').style.background=b.dataset.c;card.querySelector('.fam-coul-nom').textContent=nomCouleur(b.dataset.c);$('dlgcoul').close()};
+$('coul-annuler').onclick=()=>$('dlgcoul').close();
 $('famcol').onclick=async e=>{
-  const sw=e.target.closest('.pastille-c');
-  if(sw){const card=sw.closest('[data-fam]');card.dataset.couleur=sw.dataset.c;
-    for(const b of card.querySelectorAll('.pastille-c'))b.setAttribute('aria-checked',String(b===sw));
-    card.querySelector('.fam-coul-nom').textContent=nomCouleur(sw.dataset.c);return}
+  const pk=e.target.closest('[data-pick]');if(pk)return ouvrirCoul(pk.dataset.pick);
   const id=e.target.dataset.save;if(!id)return;
-  const card=e.target.closest('[data-fam]'),nom=$('nom_'+id).value.trim();if(!nom)return alert('Le nom ne peut pas être vide.');
-  const{error}=await sb.from('familles').update({nom,couleur:card.dataset.couleur||null}).eq('id',id);if(error)return alert(error.message);
+  const card=e.target.closest('[data-fam]'),nom=$('nom_'+id).value.trim(),couleur=card.dataset.couleur;
+  if(!nom)return alert('Le nom ne peut pas être vide.');
+  if(!couleur)return alert('Choisissez une couleur.');
+  const autre=fam.find(x=>x.id!==id&&(x.couleur||'').toLowerCase()===couleur);if(autre)return alert('Cette couleur est déjà prise par la famille '+autre.nom+'.');
+  const{error}=await sb.from('familles').update({nom,couleur}).eq('id',id);if(error)return alert(error.message);
   $('okfam').textContent='✓ Enregistré : '+nom;setTimeout(()=>{$('okfam').textContent=''},3000);loadAll()};
 
 /* ---------- comptes ---------- */
