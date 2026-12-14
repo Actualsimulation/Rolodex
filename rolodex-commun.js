@@ -22,6 +22,7 @@ function line(p,now){
 const _decoupe=n=>{const m=String(n||'').match(/^(.+?)\s*[«"“]\s*(.+?)\s*[»"”]\s*(.*)$/);return m?{prenom:m[1].trim(),surnom:m[2].trim(),initiale:m[3].replace(/\.$/,'').trim()}:null};
 const nomParts=x=>{if(x&&typeof x==='object'&&(x.prenom||x.surnom))return{prenom:String(x.prenom||'').trim(),surnom:String(x.surnom||'').trim(),initiale:String(x.initiale||'').trim().replace(/\.$/,'')};const n=x&&typeof x==='object'?x.name:x;return _decoupe(n)||{prenom:String(n||'').trim().split(' ')[0],surnom:'',initiale:''}};
 const nomAff=x=>{const p=nomParts(x);return[p.prenom,p.surnom?'« '+p.surnom+' »':'',p.initiale?p.initiale+'.':''].filter(Boolean).join(' ')};
+const nomAffNB=x=>{const p=nomParts(x);return[p.prenom,p.surnom?'«\u00A0'+p.surnom.replace(/ /g,'\u00A0')+'\u00A0»':'',p.initiale?p.initiale+'.':''].filter(Boolean).join(' ')};
 const nick=x=>{const p=nomParts(x);return p.surnom||p.prenom};
 const nomCourt=x=>{const p=nomParts(x);return[p.prenom,p.initiale?p.initiale+'.':''].filter(Boolean).join(' ')};
 function ajusterNoms(root){(root||document).querySelectorAll('.nom[data-fit]').forEach(el=>{

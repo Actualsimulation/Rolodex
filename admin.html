@@ -46,7 +46,8 @@
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 .actions .p{flex:1}
 .note-ico{margin-left:4px}
-.acces-liste label{display:block;padding:4px 0}
+.acces-liste label{display:flex;align-items:center;gap:10px;padding:6px 0;margin:0}
+.acces-liste input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}
 </style></head><body><main>
 <div class="top"><a href="index.html">← Retour à l’appli</a><span class="droite"><button id="themebtn" class="x" type="button"></button></span></div>
 <div class="entete"><h1>Mode administrateur</h1><button id="help" class="aide-btn" type="button" aria-label="Aide" title="Aide">?</button></div>
@@ -143,7 +144,7 @@
 
 <dialog id="dlgcoul"><h3 id="coul-titre"></h3><p class="mut">Les couleurs déjà prises par une autre famille sont grisées.</p><div id="coul-grille" class="coul-grille" role="radiogroup" aria-label="Couleurs"></div><div class="actions"><button type="button" id="coul-annuler">Annuler</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261213i"></script>
+<script src="rolodex-commun.js?v=20261214j"></script>
 <script>
 let meUid=null,people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
 const ICONES={auto:'🌓',light:'☀️',dark:'🌙'},ORDRE=['auto','light','dark'];

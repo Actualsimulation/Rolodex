@@ -61,7 +61,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261213i"></script>
+<script src="rolodex-commun.js?v=20261214j"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -99,7 +99,7 @@ function tuile(p,n,now){
   return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
   <div class="tuile" style="--fam:${fam}">
     <div class="face recto"><div class="bande-gauche"></div>
-      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" data-fit title="${esc(moi?'Vous':nomAff(p))}">${esc(moi?'Vous':nomAff(p))}</span></div>
+      <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" data-fit title="${esc(moi?'Vous':nomAff(p))}">${esc(moi?'Vous':nomAffNB(p))}</span></div>
         <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
       <div class="sep-droite"></div>
       <div class="recto-droite"><div class="titre-fete">Naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
