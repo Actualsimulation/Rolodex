@@ -134,6 +134,8 @@
 
 <section id="t_comptes" hidden>
 <p class="mut">Pour chaque compte : la fiche qui lui correspond (message de fête) et les personnes qu’il peut voir.</p>
+<label class="mut" style="display:block;margin:8px 0">Trier par
+<select id="accsort" style="width:100%;box-sizing:border-box"><option value="fiche">Fiche liée (prénom)</option><option value="cree">Date de création (récents d’abord)</option><option value="conn">Dernière connexion (récente d’abord)</option></select></label>
 <div id="acc"></div>
 </section>
 </div>
@@ -308,14 +310,29 @@ function accessPanel(uid,ids){
   const btns=fam.map(f=>`<button class="x" data-fam="${f.id}">${esc(f.nom)}</button>`).join(' ');
   const list=people.map(p=>`<label><input type="checkbox" data-pa="${p.id}" ${ids.includes(p.id)?'checked':''}> ${esc(nomAff(p))}${p.is_deceased?' †':''}</label>`).join('');
   return `<div class="acces-liste"><p>${btns} <button class="x" data-all="1">Tout cocher</button></p>${list}</div>`}
+let accSort='fiche';
+const dateHeure=d=>d?new Date(d).toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short'}):null;
+function carteCompte(u){
+  const pid=(profils.find(x=>x.user_id===u.user_id)||{}).person_id,ids=paAll.filter(x=>x.user_id===u.user_id).map(x=>x.person_id),open=openAcc===u.user_id;
+  const opts='<option value="">— aucune fiche —</option>'+people.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(nomAff(p))}</option>`).join('');
+  const cree=dateHeure(u.created_at),conn=dateHeure(u.last_sign_in_at);
+  return `<div class="carte" data-u="${u.user_id}"><div class="name">${esc(u.pseudo)} ${pid?'':'<span class="warn">Pas encore relié</span>'}</div>
+    <div class="mut">Créé le ${esc(cree||'—')}</div><div class="mut">${conn?'Dernière connexion : '+esc(conn):'Jamais connecté'}</div>
+    <label class="mut">Fiche liée <select data-acc="${u.user_id}">${opts}</select></label>
+    <button class="x" data-open="${u.user_id}" aria-expanded="${open}">${open?'▾':'▸'} Accès : ${ids.length} personne${ids.length>1?'s':''}</button>
+    ${open?accessPanel(u.user_id,ids):''}</div>`}
 function renderAcc(){
-  $('acc').innerHTML=accounts.map(u=>{
-    const pid=(profils.find(x=>x.user_id===u.user_id)||{}).person_id,ids=paAll.filter(x=>x.user_id===u.user_id).map(x=>x.person_id),open=openAcc===u.user_id;
-    const opts='<option value="">— aucune fiche —</option>'+people.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(nomAff(p))}</option>`).join('');
-    return `<div class="carte" data-u="${u.user_id}"><div class="name">${esc(u.pseudo)} ${pid?'':'<span class="warn">Pas encore relié</span>'}</div>
-      <label class="mut">Fiche liée <select data-acc="${u.user_id}">${opts}</select></label>
-      <button class="x" data-open="${u.user_id}" aria-expanded="${open}">${open?'▾':'▸'} Accès : ${ids.length} personne${ids.length>1?'s':''}</button>
-      ${open?accessPanel(u.user_id,ids):''}</div>`}).join('')||'<p class="mut">Aucun compte.</p>'}
+  const pidDe=u=>(profils.find(x=>x.user_id===u.user_id)||{}).person_id,ficheDe=u=>people.find(p=>p.id===pidDe(u));
+  const t=s=>s?new Date(s).getTime():0;
+  const parCree=(a,b)=>t(b.created_at)-t(a.created_at);
+  const parConn=(a,b)=>(a.last_sign_in_at?1:0)!==(b.last_sign_in_at?1:0)?(b.last_sign_in_at?1:-1):t(b.last_sign_in_at)-t(a.last_sign_in_at)||parCree(a,b);
+  const parFiche=(a,b)=>nomAff(ficheDe(a)).localeCompare(nomAff(ficheDe(b)),'fr')||parCree(a,b);
+  const cmp=accSort==='cree'?parCree:accSort==='conn'?parConn:parFiche;
+  const relier=accounts.filter(u=>!pidDe(u)).sort(accSort==='fiche'?parCree:cmp),reliees=accounts.filter(pidDe).sort(cmp);
+  $('acc').innerHTML=(relier.length?`<h3>À relier (${relier.length})</h3>`+relier.map(carteCompte).join(''):'')
+    +(reliees.length?`<h3>Comptes reliés (${reliees.length})</h3>`+reliees.map(carteCompte).join(''):'')
+    ||'<p class="mut">Aucun compte.</p>'}
+$('accsort').onchange=()=>{accSort=$('accsort').value;renderAcc()};
 async function setPA(uid,ids,on){
   if(!uid||!ids.length)return;
   if(on){const{error}=await sb.from('person_access').upsert(ids.map(id=>({user_id:uid,person_id:id})));if(error)return alert(error.message)}

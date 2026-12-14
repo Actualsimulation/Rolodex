@@ -129,7 +129,7 @@ function render(){
 }
 function renderCal(){
   const Y=cal.getFullYear(),M=cal.getMonth(),days=dim(Y,M),now=new Date(),by={};
-  visible().forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
+  visible().slice().sort((a,b)=>nomAff(a).localeCompare(nomAff(b),'fr')).forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
   let cells='';for(let i=0;i<(new Date(Y,M,1).getDay()+6)%7;i++)cells+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){const l=by[d]||[],isT=now.getFullYear()===Y&&now.getMonth()===M&&now.getDate()===d;
     cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
