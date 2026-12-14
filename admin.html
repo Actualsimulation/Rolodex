@@ -91,14 +91,12 @@
 <label>Genre<select name="gender"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select></label>
 <label>Icône (un emoji, facultatif)<input name="icone" maxlength="8"></label>
 <h3 class="sec">Naissance</h3>
-<label>Jour<input name="birth_day" type="number" min="1" max="31" required></label>
-<label>Mois<input name="birth_month" type="number" min="1" max="12" required></label>
-<label>Année (facultatif)<input name="birth_year" type="number"></label>
+<div class="date3"><label>Jour<input name="birth_day" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" autocomplete="off" required></label><label>Mois<input name="birth_month" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off" required></label><label>Année<input name="birth_year" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="AAAA" autocomplete="off"></label></div>
+<p class="mut aide-champ">L’année est facultative.</p>
 <h3 class="sec">Décès</h3>
 <label class="chk"><input type="checkbox" name="is_deceased"> Personne décédée</label>
-<label class="dec">Jour du décès (facultatif)<input name="death_day" type="number" min="1" max="31"></label>
-<label class="dec">Mois du décès (facultatif)<input name="death_month" type="number" min="1" max="12"></label>
-<label class="dec">Année du décès (facultatif)<input name="death_year" type="number"></label>
+<div class="date3 dec"><label>Jour<input name="death_day" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" autocomplete="off"></label><label>Mois<input name="death_month" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off"></label><label>Année<input name="death_year" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="AAAA" autocomplete="off"></label></div>
+<p class="mut aide-champ dec">La date du décès est facultative, en tout ou en partie.</p>
 <h3 class="sec">Famille</h3>
 <label>Famille principale<select name="fam_main" id="fammain"></select></label>
 <p class="mut aide-champ">La famille principale donne sa couleur à la fiche.</p>
@@ -137,7 +135,7 @@
 
 <dialog id="dlgcoul"><h3 id="coul-titre"></h3><p class="mut">Les couleurs déjà prises par une autre famille sont grisées.</p><div id="coul-grille" class="coul-grille" role="radiogroup" aria-label="Couleurs"></div><div class="actions"><button type="button" id="coul-annuler">Annuler</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261210h"></script>
+<script src="rolodex-commun.js?v=20261213i"></script>
 <script>
 let meUid=null,people=[],reqs=[],fam=[],pf=[],paAll=[],accounts=[],profils=[],notes={},openAcc=null,editing=null,firstLoad=true;
 const ICONES={auto:'🌓',light:'☀️',dark:'🌙'},ORDRE=['auto','light','dark'];
@@ -234,6 +232,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),o={}
   for(const[k,v]of f.entries()){if(k.startsWith('fam_')||k==='note'||k==='limit_access')continue;o[k]=v===''?null:(k==='prenom'||k==='surnom'||k==='initiale'||k==='gender'||k==='icone'?v:+v)}
   for(const k of['prenom','surnom','initiale'])o[k]=(o[k]||'').trim();o.initiale=o.initiale.replace(/\.$/,'');
   if(!o.prenom||!o.surnom||!o.initiale)return alert('Le prénom, le surnom et l’initiale sont obligatoires.');
+  if(!dateExiste(o.birth_day,o.birth_month,o.birth_year))return alert('Cette date de naissance n’existe pas : vérifiez le jour, le mois et l’année.');
+  if(o.death_day!=null&&o.death_month!=null&&!dateExiste(o.death_day,o.death_month,o.death_year))return alert('Cette date de décès n’existe pas : vérifiez le jour, le mois et l’année.');
   if(o.icone)o.icone=o.icone.trim()||null;
   o.is_deceased=!!f.get('is_deceased');o.hide_age=!!f.get('hide_age');if(!editing)o.acces_limite=!!f.get('limit_access');
   let pid=editing;

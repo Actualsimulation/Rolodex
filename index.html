@@ -47,13 +47,11 @@
 <div id="ca" hidden>
 <input id="a_pre" placeholder="Prénom"><input id="a_sur" placeholder="Surnom"><input id="a_ini" maxlength="6" placeholder="Initiale du nom de famille">
 <select id="a_gender"><option value="x">Autre (iel)</option><option value="f">Femme</option><option value="m">Homme</option></select>
-<input id="a_bd" type="number" min="1" max="31" placeholder="Jour de naissance">
-<input id="a_bm" type="number" min="1" max="12" placeholder="Mois de naissance">
-<input id="a_by" type="number" placeholder="Année de naissance (facultatif)">
+<div class="mut lib-date">Date de naissance (l’année est facultative)</div>
+<div class="date3"><input id="a_bd" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" autocomplete="off" aria-label="Jour de naissance"><input id="a_bm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off" aria-label="Mois de naissance"><input id="a_by" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="AAAA" autocomplete="off" aria-label="Année de naissance"></div>
 <label><input type="checkbox" id="a_dec"> Personne décédée</label>
-<input class="ddec" id="a_dd" type="number" min="1" max="31" placeholder="Jour du décès (facultatif)">
-<input class="ddec" id="a_dm" type="number" min="1" max="12" placeholder="Mois du décès (facultatif)">
-<input class="ddec" id="a_dy" type="number" placeholder="Année du décès (facultatif)">
+<div class="ddec" style="grid-column:1/-1"><div class="mut lib-date">Date du décès (facultatif)</div>
+<div class="date3"><input id="a_dd" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" autocomplete="off" aria-label="Jour du décès"><input id="a_dm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off" aria-label="Mois du décès"><input id="a_dy" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="AAAA" autocomplete="off" aria-label="Année du décès"></div></div>
 </div>
 <textarea id="msgtxt" rows="4" maxlength="1000" hidden></textarea>
 <p><button class="p" id="send" disabled>Envoyer</button> <button id="dlgx">Annuler</button></p></dialog>
@@ -63,7 +61,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261210h"></script>
+<script src="rolodex-commun.js?v=20261213i"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -183,7 +181,7 @@ $('pwok').onclick=async()=>{const v=$('np').value;if(v.length<12)return alert('1
 $('help').onclick=()=>$('dlgaide').showModal();$('helpx').onclick=()=>$('dlgaide').close();
 
 function tgDec(){for(const el of document.querySelectorAll('.ddec'))el.hidden=!$('a_dec').checked}
-$('a_dec').onchange=()=>{if(!$('a_dec').checked)for(const el of document.querySelectorAll('.ddec'))el.value='';tgDec()};
+$('a_dec').onchange=()=>{if(!$('a_dec').checked)for(const el of document.querySelectorAll('.ddec input'))el.value='';tgDec()};
 function toggleFields(){tgDec();const t=$('ctype').value;$('cc').hidden=t!=='correction';$('ca').hidden=t!=='ajout';$('msgtxt').hidden=!t;$('msgtxt').placeholder=HINTS[t]||'';chkAsk()}
 function chkAsk(){const t=$('ctype').value;let ok=!!t;
   if(t==='correction')ok=!!$('cperson').value&&!!$('msgtxt').value.trim();
@@ -201,6 +199,7 @@ $('send').onclick=async()=>{const t=$('ctype').value,m=$('msgtxt').value.trim(),
   if(t==='correction'){const p=people.find(x=>x.id===$('cperson').value);o.person_id=p.id;o.person_name=nomAff(p)}
   if(t==='ajout'){const n=v=>v===''?null:+v;
     const pr=$('a_pre').value.trim(),su=$('a_sur').value.trim(),ini=$('a_ini').value.trim().replace(/\.$/,'');
+     {const bd=n($('a_bd').value),bm=n($('a_bm').value),by=n($('a_by').value);if(!dateExiste(bd,bm,by))return alert('Cette date de naissance n’existe pas : vérifiez le jour, le mois et l’année.')}
      o.details={prenom:pr,surnom:su,initiale:ini,gender:$('a_gender').value,birth_day:n($('a_bd').value),birth_month:n($('a_bm').value),birth_year:n($('a_by').value),is_deceased:$('a_dec').checked,death_day:n($('a_dd').value),death_month:n($('a_dm').value),death_year:n($('a_dy').value)};
     if(!m)o.message='Ajout de '+nomAff(o.details)}
   const{error}=await sb.from('demandes').insert(o);if(error)return alert(error.message);$('dlg').close();load()};

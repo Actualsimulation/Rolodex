@@ -54,6 +54,15 @@ function _ton(c,f0,f1,t0,dur,type,peak){const o=c.createOscillator(),g=c.createG
 function sonJouer(nom,dir){if(!sonsActifs())return;const c=_ctx();if(!c)return;const t=c.currentTime+0.02;
   if(nom==='tada'){_ton(c,784,784,t,0.18,'triangle',0.45);[1046.5,1318.5,1568].forEach(f=>_ton(c,f,f,t+0.16,0.7,'triangle',0.3))}
   else _ton(c,dir>0?950:760,dir>0?430:340,t,0.08,'triangle',0.6)}
+function dateExiste(d,m,y){if(d==null||m==null||d<1||d>31||m<1||m>12)return false;if(y!=null&&(y<1000||y>2200))return false;const t=new Date(y||2000,m-1,d);return t.getMonth()===m-1&&t.getDate()===d}
+function dateAuto(root){(root||document).querySelectorAll('.date3').forEach(g=>{if(g.dataset.auto)return;g.dataset.auto='1';
+  const ins=[...g.querySelectorAll('input')];
+  ins.forEach((el,i)=>{
+    el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,el.maxLength);const v=el.value;
+      const fini=v.length>=el.maxLength||(i===0&&v.length===1&&+v>3)||(i===1&&v.length===1&&+v>1);
+      if(fini&&ins[i+1])ins[i+1].focus()});
+    el.addEventListener('focus',()=>el.select())})})}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>dateAuto());else dateAuto();
 let _rzNoms;addEventListener('resize',()=>{clearTimeout(_rzNoms);_rzNoms=setTimeout(()=>ajusterNoms(),150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ajusterNoms());
 const signe=(d,m)=>{const S=[['♒','Verseau'],['♓','Poissons'],['♈','Bélier'],['♉','Taureau'],['♊','Gémeaux'],['♋','Cancer'],['♌','Lion'],['♍','Vierge'],['♎','Balance'],['♏','Scorpion'],['♐','Sagittaire'],['♑','Capricorne']],B=[20,19,21,20,21,21,23,23,23,23,22,22];
@@ -105,7 +114,7 @@ dialog textarea,dialog input,dialog select{width:100%;margin-top:8px}dialog inpu
 dialog h3{margin:12px 0 4px;font-size:1rem}dialog ul{margin:0;padding-left:20px}
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.ch{text-align:center;font-size:12px}
 .cd{min-height:64px;border:1px solid var(--line);border-radius:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer;background:var(--card)}
-.cd .pt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}.cal-fiches{margin-top:6px}.alerte{color:#e5484d}.onglets button.alerte:not(.on){color:#e5484d}.btn-admin{display:inline-block;padding:8px 14px;border:1px solid currentColor;border-radius:10px;font:inherit;text-decoration:none;color:inherit}.btn-admin.alerte{color:#e5484d}.sep-admin{border:0;border-top:1px solid currentColor;opacity:.25;margin:18px 0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .pt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}.cal-fiches{margin-top:6px}.date3{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:8px;grid-column:1/-1;margin-top:12px}.date3 input{width:100%;min-width:0;box-sizing:border-box;text-align:center}.date3 label{margin-top:0!important}.lib-date{grid-column:1/-1}.alerte{color:#e5484d}.onglets button.alerte:not(.on){color:#e5484d}.btn-admin{display:inline-block;padding:8px 14px;border:1px solid currentColor;border-radius:10px;font:inherit;text-decoration:none;color:inherit}.btn-admin.alerte{color:#e5484d}.sep-admin{border:0;border-top:1px solid currentColor;opacity:.25;margin:18px 0}select{max-width:100%;min-width:0;text-overflow:ellipsis}.cd b{display:block;font-size:12px}.cd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd.f{background:color-mix(in srgb,var(--acc) 13%,var(--card));border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}.cd.f b{color:var(--acc)}.cd.t{border:2px solid var(--acc)}.cd.s{outline:2px solid var(--acc)}.cd.e{border:0;background:none;cursor:default}
 
 /* Manuel (aide) */
