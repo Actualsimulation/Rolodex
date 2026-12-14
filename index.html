@@ -19,6 +19,7 @@
 <div id="list"></div>
 <div id="cal" hidden></div>
 <p class="lien-export" id="icswrap" hidden><button id="ics" class="lien" type="button">Exporter (.ics)</button></p>
+<div id="calliste" hidden></div>
 <div id="opt" class="reglages" hidden>
 <div><div class="titre-reg">Apparence</div><div class="carte-reg"><div class="ligne"><label for="theme">Thème</label><select id="theme" aria-label="Thème"></select></div><div class="ligne"><label class="ligne-txt" for="sons">Sons des fiches<small>Un petit clic quand une fiche se retourne</small></label><input type="checkbox" class="interrupteur" id="sons" role="switch"></div></div></div>
 <div><div class="titre-reg">Compte</div><div class="carte-reg"><button class="ligne fleche" id="pwbtn" type="button">Changer mon mot de passe</button><button class="ligne fleche" id="out" type="button">Se déconnecter</button></div></div>
@@ -33,7 +34,7 @@
 <div class="aide-corps">
 <details name="aide"><summary>🔑 Se connecter</summary><ul><li>Entrez l’identifiant et le mot de passe reçus.</li><li>Changer le mot de passe : onglet Options (12 caractères minimum).</li></ul></details>
 <details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête : prénom, surnom entre « » et initiale du nom.</li><li>Touchez une fiche pour la retourner (au dos : âge détaillé, signe du zodiaque, groupe).</li><li>Le jour de votre fête, un message vous attend.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
-<details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Les jours avec une fête sont colorés.</li><li>Touchez un jour : ses fiches s’affichent sous la grille, vous pouvez les retourner.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
+<details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Les jours avec une fête sont colorés.</li><li>Touchez un jour : ses fiches s’affichent sous la grille, vous pouvez les retourner.</li><li>Sur téléphone, chaque case montre l’initiale de chaque personne, à la couleur de son groupe. La liste du mois, avec les noms entiers, est sous le bouton d’export.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
 <details name="aide"><summary>⚙️ Options</summary><ul><li>Apparence : thème automatique, clair ou sombre, et sons des fiches (éteints par défaut).</li><li>Mot de passe, déconnexion et « Mes demandes » sont aussi ici.</li></ul></details>
 <details name="aide"><summary>🔊 Sons des fiches</summary><ul><li>Options → Apparence → « Sons des fiches » : un petit clic quand on retourne une fiche.</li><li>Éteint par défaut, à régler sur chaque appareil.</li></ul></details>
 <details name="aide"><summary>✉️ Contacter l’administrateur</summary><ul><li>Dépannage : quelque chose ne marche pas.</li><li>Ajouter une personne : petit formulaire.</li><li>Corriger une fiche : dites quoi changer.</li><li>Suggestions : une idée ou une question.</li><li>Suivi : onglet Options, « Mes demandes ».</li></ul></details>
@@ -61,7 +62,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261214j"></script>
+<script src="rolodex-commun.js?v=20261214k"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -127,15 +128,19 @@ function render(){
   if(view==='cal')renderCal();
   ajusterNoms();
 }
+function texteSur(hex){if(!colOk(hex))return 'var(--card)';const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return(0.299*r+0.587*g+0.114*b)>150?'#111':'#fff'}
 function renderCal(){
   const Y=cal.getFullYear(),M=cal.getMonth(),days=dim(Y,M),now=new Date(),by={};
   visible().slice().sort((a,b)=>nomAff(a).localeCompare(nomAff(b),'fr')).forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
   let cells='';for(let i=0;i<(new Date(Y,M,1).getDay()+6)%7;i++)cells+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){const l=by[d]||[],isT=now.getFullYear()===Y&&now.getMonth()===M&&now.getDate()===d;
-    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}</div>`}
+    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}${l.length?`<div class="ini-wrap">${l.slice(0,3).map(p=>`<i class="ini" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'};color:${texteSur(p.couleur)}">${esc(Array.from(nomParts(p).prenom)[0]||'?').toUpperCase()}</i>`).join('')}${l.length>3?`<i class="ini-plus">+${l.length-3}</i>`:''}</div>`:''}</div>`}
   const sel=calSel&&by[calSel]?`<div class="cal-fiches">${by[calSel].map(p=>tuile(p,nextBday(p,now),now)).join('')}</div>`:'';
-  $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`;ajusterNoms($('cal'))}
-function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('rech').hidden=v==='opt';$('icswrap').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
+  $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`;ajusterNoms($('cal'));
+  const jours=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  $('calliste').innerHTML='<h3 class="cl-titre">Fêtes du mois</h3>'+(jours.length?jours.map(d=>by[d].map((p,i)=>`<div class="cl-row${calSel===d?' s':''}" data-day="${d}"><span class="cl-j">${i===0?esc(new Date(Y,M,d).toLocaleDateString('fr-CA',{weekday:'short',day:'numeric'})):''}</span><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i><span class="cl-nom">${esc(nomAff(p))}${p.is_deceased?' †':''}</span></div>`).join('')).join(''):'<p class="mut">Aucune fête ce mois-ci.</p>')}
+$('calliste').onclick=e=>{const c=e.target.closest('[data-day]');if(!c)return;calSel=+c.dataset.day;renderCal();const f=$('cal').querySelector('.cal-fiches');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})};
+function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('rech').hidden=v==='opt';$('icswrap').hidden=v!=='cal';$('calliste').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
 $('qs').oninput=render;
 function fermeMt(){$('mt').hidden=true;$('tombe').setAttribute('aria-expanded','false')}
