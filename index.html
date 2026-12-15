@@ -62,7 +62,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261214k"></script>
+<script src="rolodex-commun.js?v=20261214l"></script>
 <script>
 let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -94,8 +94,9 @@ function tuile(p,n,now){
   else{age='—';neutre=true}
   const moi=!!myPid&&p.id===myPid;
   const sz=p.birth_day&&p.birth_month?signe(p.birth_day,p.birth_month):null;
-  const decompte=today?'':`<div class="decompte">${n.days===1?'<span class="pastille-demain">Demain</span>':`Dans ${n.days} jours`}</div>`;
-  const mention=today?'<div class="mention auj">AUJOURD’HUI !</div>':(p.is_deceased&&turns!=null?`<div class="mention">Aurait eu ${an(turns)}</div>`:'');
+  const quand=n.days===1?'<span class="pastille-demain">Demain</span>':`dans ${n.days} jours`;
+  const decompte=today?'':`<div class="decompte">${turns!=null?`${p.is_deceased?'Aurait':'Aura'} ${an(turns)} ${quand}`:quand.charAt(0)==='<'?quand:'D'+quand.slice(1)}</div>`;
+  const mention=today?'<div class="mention auj">AUJOURD’HUI !</div>':'';
   const deces=p.is_deceased?(p.death_month&&p.death_day?`Décès : ${dFr(p.death_day,p.death_month,p.death_year)}`:(p.death_year!=null?`Décès : ${p.death_year}`:'')):'';
   return`<div class="tuile-wrap${today?' aujourdhui':''}${flipped.has(p.id)?' retournee':''}" data-id="${p.id}" tabindex="0">
   <div class="tuile" style="--fam:${fam}">
@@ -103,7 +104,7 @@ function tuile(p,n,now){
       <div class="recto-gauche"><div class="entete-recto">${ic}<span class="nom" data-fit title="${esc(moi?'Vous':nomAff(p))}">${esc(moi?'Vous':nomAffNB(p))}</span></div>
         <div class="age-recto${neutre?' neutre':''}">${esc(age)}</div></div>
       <div class="sep-droite"></div>
-      <div class="recto-droite"><div class="titre-fete">Naissance</div><div class="date-fete">${esc(dateFr(p))}</div>${decompte}${mention}</div></div>
+      <div class="recto-droite"><div class="rd-haut"><div class="titre-fete">Naissance</div><div class="date-fete">${esc(dateFr(p))}</div></div><div class="rd-bas">${decompte}${mention}</div></div></div>
     <div class="face verso">
       <div class="verso-gauche"><div class="verso-info"><div class="date-naissance-verso">${esc(dateFr(p))}</div><div class="deces-info">${esc(deces)}</div>${sz?`<span class="zodiaque-ligne"><span class="icone zodiaque" aria-hidden="true">${sz[0]}</span><span class="zodiaque-nom">${sz[1]}</span></span>`:''}</div>
         <button type="button" class="btn-signaler" data-ask="${p.id}">Signaler</button></div>
@@ -128,13 +129,14 @@ function render(){
   if(view==='cal')renderCal();
   ajusterNoms();
 }
+function ini2(p){const x=nomParts(p),l=s=>(Array.from(String(s||''))[0]||'');return((l(x.prenom)+l(x.initiale))||'?').toUpperCase()}
 function texteSur(hex){if(!colOk(hex))return 'var(--card)';const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return(0.299*r+0.587*g+0.114*b)>150?'#111':'#fff'}
 function renderCal(){
   const Y=cal.getFullYear(),M=cal.getMonth(),days=dim(Y,M),now=new Date(),by={};
   visible().slice().sort((a,b)=>nomAff(a).localeCompare(nomAff(b),'fr')).forEach(p=>{if(p.birth_month-1!==M)return;const d=Math.min(p.birth_day,days);(by[d]=by[d]||[]).push(p)});
   let cells='';for(let i=0;i<(new Date(Y,M,1).getDay()+6)%7;i++)cells+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){const l=by[d]||[],isT=now.getFullYear()===Y&&now.getMonth()===M&&now.getDate()===d;
-    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}${l.length?`<div class="ini-wrap">${l.slice(0,3).map(p=>`<i class="ini" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'};color:${texteSur(p.couleur)}">${esc(Array.from(nomParts(p).prenom)[0]||'?').toUpperCase()}</i>`).join('')}${l.length>3?`<i class="ini-plus">+${l.length-3}</i>`:''}</div>`:''}</div>`}
+    cells+=`<div class="cd${isT?' t':''}${calSel===d?' s':''}${l.length?' f':''}" data-day="${d}"><b>${d}</b>${l.slice(0,2).map(p=>`<span class="pn"><i class="pt" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'}"></i>${esc(nomParts(p).prenom)}</span>`).join('')}${l.length>2?`<span class="mut">+${l.length-2}</span>`:''}${l.length?`<div class="ini-wrap">${l.slice(0,3).map(p=>`<i class="ini" style="background:${colOk(p.couleur)?p.couleur:'var(--fam-defaut)'};color:${texteSur(p.couleur)}">${esc(ini2(p))}</i>`).join('')}${l.length>3?`<i class="ini-plus">+${l.length-3}</i>`:''}</div>`:''}</div>`}
   const sel=calSel&&by[calSel]?`<div class="cal-fiches">${by[calSel].map(p=>tuile(p,nextBday(p,now),now)).join('')}</div>`:'';
   $('cal').innerHTML=`<div class="bar"><button id="cprev">◀</button><b>${cap(cal.toLocaleDateString('fr-CA',{month:'long',year:'numeric'}))}</b><button id="cnext">▶</button></div><div class="cg">${['L','M','M','J','V','S','D'].map(x=>`<div class="ch mut">${x}</div>`).join('')}${cells}</div>${sel}`;ajusterNoms($('cal'));
   const jours=Object.keys(by).map(Number).sort((a,b)=>a-b);
