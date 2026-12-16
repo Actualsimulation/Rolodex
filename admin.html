@@ -273,11 +273,21 @@ $('alist').onclick=async e=>{const t=e.target.dataset;
 /* ---------- familles ---------- */
 const PALETTE=[['Vert','#008000'],['Bleu foncé','#001bb3'],['Brun','#804000'],['Violet','#400080'],['Jaune','#ffff00'],['Bleu pâle','#b9def7'],['Rouge','#e60000'],['Orange','#ff8000'],['Rose','#ff66b2'],['Turquoise','#00a8a8'],['Lavande','#b388ff'],['Ardoise','#5c7080']];
 const nomCouleur=h=>h?(PALETTE.find(([,x])=>x===h)||['Couleur actuelle'])[0]:'Aucune';
+function infoGroupe(f){const cs=accounts.filter(u=>u.user_id!==meUid),nbV=cs.filter(u=>gaAll.some(x=>x.user_id===u.user_id&&x.famille_id===f.id)||groupePropre(u)===f.id).length,nbP=pf.filter(x=>x.famille_id===f.id&&x.is_primary).length;
+  return `${nbP} personne${nbP>1?'s':''} · visible par ${nbV} compte${nbV>1?'s':''} sur ${cs.length}`}
+function majCompteursGroupes(){for(const c of document.querySelectorAll('#famcol [data-fam]')){const f=fam.find(x=>x.id===c.dataset.fam),el=c.querySelector('.fam-compte');if(f&&el)el.textContent=infoGroupe(f)}}
+function majCarteCompte(uid){
+  const card=document.querySelector(`#acc [data-u="${uid}"]`),u=accounts.find(x=>x.user_id===uid);if(!card||!u)return;
+  const own=groupePropre(u),ids=paAll.filter(x=>x.user_id===uid).map(x=>x.person_id);
+  const nbV=people.filter(p=>voit(u,p)).length,nbG=new Set([...gaAll.filter(x=>x.user_id===uid).map(x=>x.famille_id),...(own?[own]:[])]).size;
+  const b=card.querySelector('[data-open]');if(b)b.textContent=`${openAcc===uid?'▾':'▸'} Accès : ${nbV} personne${nbV>1?'s':''} · ${nbG} groupe${nbG>1?'s':''}`;
+  const s=card.querySelector('.exc-sum');if(s)s.textContent=`Exceptions : personnes en plus (${ids.length})`;
+  for(const cb of card.querySelectorAll('[data-ga]'))cb.checked=cb.dataset.ga===own||gaAll.some(x=>x.user_id===uid&&x.famille_id===cb.dataset.ga);
+  for(const cb of card.querySelectorAll('[data-pa]'))cb.checked=ids.includes(cb.dataset.pa)}
 function renderFamCol(){
   $('famcol').innerHTML=fam.map(f=>{const cur=(f.couleur||'').toLowerCase();
-    const nbV=accounts.filter(u=>u.user_id!==meUid&&(gaAll.some(x=>x.user_id===u.user_id&&x.famille_id===f.id)||groupePropre(u)===f.id)).length,nbP=pf.filter(x=>x.famille_id===f.id&&x.is_primary).length;
     return `<div class="carte" data-fam="${f.id}" data-couleur="${esc(cur)}"><label class="mut">Nom<input id="nom_${f.id}" value="${esc(f.nom)}" maxlength="40"></label>
-    <div class="mut">${nbP} personne${nbP>1?'s':''} · visible par ${nbV} compte${nbV>1?'s':''} sur ${accounts.filter(u=>u.user_id!==meUid).length}</div>
+    <div class="mut fam-compte">${infoGroupe(f)}</div>
     <div class="mut" style="margin-top:10px">Couleur</div>
     <button type="button" class="coul-btn" data-pick="${f.id}" aria-haspopup="dialog"><span class="coul-pt" style="background:${cur||'transparent'}"></span><span class="fam-coul-nom">${esc(nomCouleur(cur))}</span><span aria-hidden="true">▾</span></button>
     <div class="fam-actions"><button class="x" data-save="${f.id}">Enregistrer</button></div></div>`}).join('')||'<p class="mut">Aucune famille.</p>'}
@@ -323,7 +333,7 @@ function accessPanel(u,ids){
   const grp=fam.map(f=>{const est=f.id===own;return `<label><input type="checkbox" data-ga="${f.id}" ${est||mesG.includes(f.id)?'checked':''} ${est?'disabled':''}> ${esc(f.nom)}${est?' <span class="mut">(son groupe, toujours visible)</span>':''}</label>`}).join('');
   const exc=people.map(p=>`<label><input type="checkbox" data-pa="${p.id}" ${ids.includes(p.id)?'checked':''}> ${esc(nomAff(p))}${p.is_deceased?' †':''}</label>`).join('');
   return `<div class="acces-liste"><p><b>Groupes visibles</b> <button class="x" data-gall="1">Tous</button> <button class="x" data-gnone="1">Aucun</button></p>${grp}
-  <details style="margin-top:10px"><summary>Exceptions : personnes en plus (${ids.length})</summary><p class="mut">Cochez une personne pour qu’elle soit visible même si son groupe ne l’est pas, ou si elle est limitée.</p>${exc}</details></div>`}
+  <details style="margin-top:10px"><summary class="exc-sum">Exceptions : personnes en plus (${ids.length})</summary><p class="mut">Cochez une personne pour qu’elle soit visible même si son groupe ne l’est pas, ou si elle est limitée.</p>${exc}</details></div>`}
 let accSort='fiche';
 const dateHeure=d=>d?new Date(d).toLocaleString('fr-CA',{dateStyle:'medium',timeStyle:'short'}):null;
 function carteCompte(u){
@@ -353,13 +363,13 @@ async function setPA(uid,ids,on){
   if(on){const{error}=await sb.from('person_access').upsert(ids.map(id=>({user_id:uid,person_id:id})));if(error)return alert(error.message)}
   else{const{error}=await sb.from('person_access').delete().eq('user_id',uid).in('person_id',ids);if(error)return alert(error.message)}
   paAll=on?[...paAll,...ids.filter(id=>!paAll.some(x=>x.user_id===uid&&x.person_id===id)).map(id=>({user_id:uid,person_id:id}))]:paAll.filter(x=>!(x.user_id===uid&&ids.includes(x.person_id)));
-  renderAcc()}
+  majCarteCompte(uid);renderAlist();majCompteursGroupes()}
 async function setGA(uid,famIds,on){
   if(!uid||!famIds.length)return;
   if(on){const{error}=await sb.from('groupe_access').upsert(famIds.map(id=>({user_id:uid,famille_id:id})));if(error)return alert(error.message)}
   else{const{error}=await sb.from('groupe_access').delete().eq('user_id',uid).in('famille_id',famIds);if(error)return alert(error.message)}
   gaAll=on?[...gaAll,...famIds.filter(id=>!gaAll.some(x=>x.user_id===uid&&x.famille_id===id)).map(id=>({user_id:uid,famille_id:id}))]:gaAll.filter(x=>!(x.user_id===uid&&famIds.includes(x.famille_id)));
-  renderAcc();renderAlist();renderFamCol()}
+  majCarteCompte(uid);renderAlist();majCompteursGroupes()}
 $('acc').onchange=async e=>{
   const u=e.target.dataset.acc;
   if(u){const{error}=await sb.from('profils').upsert({user_id:u,person_id:e.target.value||null});if(error)return alert(error.message);return loadAll()}
