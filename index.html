@@ -13,7 +13,7 @@
 <div id="app" hidden>
 <div id="hello"></div>
 <div class="onglets"><button id="vlist" class="on">Liste</button><button id="vcal">Calendrier</button>
-<div class="recherche" id="rech"><input id="qs" type="search" placeholder="Chercher..." aria-label="Chercher un nom"><button class="tombe" id="tombe" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer les décédés" title="Filtrer les décédés">🪦</button><button class="tombe groupes-btn" id="gbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer par groupe" title="Filtrer par groupe">👥</button>
+<div class="recherche" id="rech"><input id="qs" type="search" placeholder="🔍 Chercher..." aria-label="Chercher..." title="Chercher..."><button class="tombe" id="tombe" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer les décédés" title="Filtrer les décédés">🪦</button><button class="tombe groupes-btn" id="gbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer par groupe" title="Filtrer par groupe">👥</button>
 <div class="menu-tombe" id="mt" role="menu" hidden><button type="button" role="menuitemradio" data-m="vivants" aria-checked="true">Vivants</button><button type="button" role="menuitemradio" data-m="tous" aria-checked="false">Tous</button><button type="button" role="menuitemradio" data-m="morts" aria-checked="false">Décédés</button></div><div class="menu-tombe" id="mg" role="menu" aria-label="Groupes" hidden></div></div>
 <button id="vopt" class="droite">Options</button></div>
 <div id="list"></div>
@@ -62,7 +62,7 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261216m"></script>
+<script src="rolodex-commun.js?v=20261217n"></script>
 <script>
 let grp=new Set(),deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
@@ -155,6 +155,7 @@ $('calliste').onclick=e=>{const c=e.target.closest('[data-day]');if(!c)return;ca
 function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal';$('opt').hidden=v!=='opt';$('rech').hidden=v==='opt';$('icswrap').hidden=v!=='cal';$('calliste').hidden=v!=='cal';$('vlist').classList.toggle('on',v==='list');$('vcal').classList.toggle('on',v==='cal');$('vopt').classList.toggle('on',v==='opt');render()}
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
 $('qs').oninput=render;
+{const mq=matchMedia('(max-width:560px)'),maj=()=>{$('qs').placeholder=mq.matches?'🔍':'🔍 Chercher...'};maj();if(mq.addEventListener)mq.addEventListener('change',maj);else mq.addListener(maj)}
 function fermeMt(){$('mt').hidden=true;$('tombe').setAttribute('aria-expanded','false')}
 function fermeMg(){$('mg').hidden=true;$('gbtn').setAttribute('aria-expanded','false')}
 function setDead(m){deadMode=m;$('tombe').classList.toggle('actif',m!=='vivants');for(const b of $('mt').children)b.setAttribute('aria-checked',String(b.dataset.m===m));fermeMt();render()}

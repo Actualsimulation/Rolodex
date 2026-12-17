@@ -143,7 +143,7 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .onglets .droite{margin-left:auto}
 .recherche{flex:1 1 0;min-width:0;position:relative;margin:0 4px}
 .recherche[hidden]{display:none}
-.recherche input[type=search]{width:100%;text-align:center;padding:8px 72px 8px 10px}
+.recherche input[type=search]{width:100%;text-align:center;padding:8px 72px 8px 10px;-webkit-appearance:none;appearance:none}
 .tombe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;font-size:1.15rem;line-height:1;opacity:.45;filter:grayscale(1);cursor:pointer;transition:opacity .15s,background-color .15s}
 .tombe:hover{opacity:.8}.groupes-btn{right:36px}.menu-tombe .gp{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);margin-right:10px;vertical-align:-1px;box-sizing:border-box}
 .tombe.actif{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
