@@ -13,8 +13,8 @@
 <div id="app" hidden>
 <div id="hello"></div>
 <div class="onglets"><button id="vlist" class="on">Liste</button><button id="vcal">Calendrier</button>
-<div class="recherche" id="rech"><input id="qs" type="search" placeholder="Chercher..." aria-label="Chercher un nom"><button class="tombe" id="tombe" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer les décédés" title="Filtrer les décédés">🪦</button>
-<div class="menu-tombe" id="mt" role="menu" hidden><button type="button" role="menuitemradio" data-m="vivants" aria-checked="true">Vivants</button><button type="button" role="menuitemradio" data-m="tous" aria-checked="false">Tous</button><button type="button" role="menuitemradio" data-m="morts" aria-checked="false">Décédés</button></div></div>
+<div class="recherche" id="rech"><input id="qs" type="search" placeholder="Chercher..." aria-label="Chercher un nom"><button class="tombe" id="tombe" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer les décédés" title="Filtrer les décédés">🪦</button><button class="tombe groupes-btn" id="gbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Filtrer par groupe" title="Filtrer par groupe">👥</button>
+<div class="menu-tombe" id="mt" role="menu" hidden><button type="button" role="menuitemradio" data-m="vivants" aria-checked="true">Vivants</button><button type="button" role="menuitemradio" data-m="tous" aria-checked="false">Tous</button><button type="button" role="menuitemradio" data-m="morts" aria-checked="false">Décédés</button></div><div class="menu-tombe" id="mg" role="menu" aria-label="Groupes" hidden></div></div>
 <button id="vopt" class="droite">Options</button></div>
 <div id="list"></div>
 <div id="cal" hidden></div>
@@ -33,7 +33,7 @@
 <div class="aide-tete"><span class="name">Aide</span><button id="helpx" type="button" aria-label="Fermer">✕</button></div>
 <div class="aide-corps">
 <details name="aide"><summary>🔑 Se connecter</summary><ul><li>Entrez l’identifiant et le mot de passe reçus.</li><li>Changer le mot de passe : onglet Options (12 caractères minimum).</li></ul></details>
-<details name="aide"><summary>🎂 La liste</summary><ul><li>Une fiche par personne, triée par prochaine fête : prénom, surnom entre « » et initiale du nom.</li><li>Touchez une fiche pour la retourner (au dos : âge détaillé, signe du zodiaque, groupe).</li><li>Le jour de votre fête, un message vous attend.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
+<details name="aide"><summary>🎂 La liste</summary><ul><li>Le bouton 👥 dans la recherche filtre par groupe (plusieurs possibles) ; la recherche trouve aussi les noms de groupe.</li><li>Une fiche par personne, triée par prochaine fête : prénom, surnom entre « » et initiale du nom.</li><li>Touchez une fiche pour la retourner (au dos : âge détaillé, signe du zodiaque, groupe).</li><li>Le jour de votre fête, un message vous attend.</li><li>🪦 dans la recherche : vivants, tous ou décédés.</li><li>Une personne manque ? Contactez l’administrateur.</li></ul></details>
 <details name="aide"><summary>📅 Calendrier</summary><ul><li>Un mois à la fois, les flèches changent de mois.</li><li>Les jours avec une fête sont colorés.</li><li>Touchez un jour : ses fiches s’affichent sous la grille, vous pouvez les retourner.</li><li>Sur téléphone, chaque case montre l’initiale de chaque personne, à la couleur de son groupe. La liste du mois, avec les noms entiers, est sous le bouton d’export.</li><li>Exporter (.ics) : lien sous la grille, à importer dans votre agenda.</li><li>Refaites l’export si la liste change.</li></ul></details>
 <details name="aide"><summary>⚙️ Options</summary><ul><li>Apparence : thème automatique, clair ou sombre, et sons des fiches (éteints par défaut).</li><li>Mot de passe, déconnexion et « Mes demandes » sont aussi ici.</li></ul></details>
 <details name="aide"><summary>🔊 Sons des fiches</summary><ul><li>Options → Apparence → « Sons des fiches » : un petit clic quand on retourne une fiche.</li><li>Éteint par défaut, à régler sur chaque appareil.</li></ul></details>
@@ -62,16 +62,24 @@
 <p><button class="p" id="pwok">Enregistrer</button> <button id="pwx">Annuler</button></p></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="rolodex-commun.js?v=20261214l"></script>
+<script src="rolodex-commun.js?v=20261216m"></script>
 <script>
-let deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
+let grp=new Set(),deadMode='vivants',people=[],reqs=[],view='list',cal=new Date(),calSel=null,me=null,myPid=null,lastDay=new Date().toDateString(),askFor=null;
 cal.setDate(1);
 themeSelect($('theme'));
 const sw=$('sons');if(typeof sonsActifs==='function'){sw.checked=sonsActifs();sw.onchange=()=>{setSons(sw.checked);if(sw.checked)sonJouer('clic',1)}}else sw.closest('.ligne').hidden=true;
 const TYPES={depannage:'Dépannage',ajout:'Ajouter une personne',correction:'Corriger une fiche',question:'Suggestion'};
 const HINTS={depannage:'Décrivez le problème (appareil, ce que vous voyez…)',ajout:'Un mot pour l’administrateur (facultatif)',correction:'Qu’est-ce qui est faux, et quelle est la bonne information ?',question:'Votre suggestion ou votre question'};
 
-function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>(deadMode==='tous'||(deadMode==='vivants'?!p.is_deceased:p.is_deceased))&&(!q||nomAff(p).toLowerCase().includes(q)))}
+try{grp=new Set(JSON.parse(localStorage.getItem('rolodex_groupes')||'[]'))}catch(e){}
+function saveGrp(){try{localStorage.setItem('rolodex_groupes',JSON.stringify([...grp]))}catch(e){}}
+function groupesDispo(){const m=new Map();for(const p of people){const n=p.famille_nom||'';if(!m.has(n))m.set(n,p.couleur)}return[...m].sort((x,y)=>(x[0]||'\uffff').localeCompare(y[0]||'\uffff','fr'))}
+function majMg(){
+  const d=groupesDispo();
+  if(people.length){let ch=false;for(const k of[...grp])if(!d.some(x=>x[0]===k)){grp.delete(k);ch=true}if(ch)saveGrp()}
+  $('gbtn').classList.toggle('actif',grp.size>0);
+  $('mg').innerHTML='<p class="mut" style="margin:6px 12px">Aucune case = tous les groupes</p>'+d.map(([n,col])=>{const sel=grp.has(n),cc=colOk(col)?col:'var(--fam-defaut)';return `<button type="button" role="menuitemcheckbox" data-g="${esc(n)}" aria-checked="${sel}"><i class="gp" style="border-color:${cc};background:${sel?cc:'transparent'}"></i>${esc(n||'Sans groupe')}</button>`}).join('')+(grp.size?'<button type="button" data-reset="1">Tout afficher</button>':'')}
+function visible(){const q=$('qs').value.trim().toLowerCase();return people.filter(p=>(deadMode==='tous'||(deadMode==='vivants'?!p.is_deceased:p.is_deceased))&&(!grp.size||grp.has(p.famille_nom||''))&&(!q||nomAff(p).toLowerCase().includes(q)||(p.famille_nom||'').toLowerCase().includes(q)))}
 const flipped=new Set();
 const colOk=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 function ageVerso(p,now){
@@ -115,6 +123,7 @@ function tuile(p,n,now){
       <div class="bande-droite"></div></div>
   </div></div>`}
 function render(){
+  majMg();
   const now=new Date(),vis=visible(),hid=deadMode==='vivants'?people.filter(p=>p.is_deceased).length:0;
   const me2=myPid&&people.find(x=>x.id===myPid);
   $('hello').innerHTML=me2&&nextBday(me2,now).days===0?`<div class="row today"><div class="hero">Bonne fête, ${esc(nick(me2))}!</div></div>`:'';
@@ -126,6 +135,7 @@ function render(){
     out+=tuile(p,n,now)}
   $('list').innerHTML=out||'<p class="mut">Aucune personne à afficher.</p>';
   if(hid>0)$('list').insertAdjacentHTML('beforeend',`<p class="mut">${hid} personne${hid>1?'s':''} décédée${hid>1?'s':''} masquée${hid>1?'s':''} (touchez la tombe 🪦 dans la recherche pour les voir).</p>`);
+  if(grp.size)$('list').insertAdjacentHTML('beforeend',`<p class="mut">Filtre par groupe actif (${grp.size}). <button class="lien" id="gres" type="button">Tout afficher</button></p>`);
   if(view==='cal')renderCal();
   ajusterNoms();
 }
@@ -146,11 +156,14 @@ function setView(v){view=v;$('list').hidden=v!=='list';$('cal').hidden=v!=='cal'
 $('vlist').onclick=()=>setView('list');$('vcal').onclick=()=>setView('cal');$('vopt').onclick=()=>setView('opt');
 $('qs').oninput=render;
 function fermeMt(){$('mt').hidden=true;$('tombe').setAttribute('aria-expanded','false')}
+function fermeMg(){$('mg').hidden=true;$('gbtn').setAttribute('aria-expanded','false')}
 function setDead(m){deadMode=m;$('tombe').classList.toggle('actif',m!=='vivants');for(const b of $('mt').children)b.setAttribute('aria-checked',String(b.dataset.m===m));fermeMt();render()}
-$('tombe').onclick=e=>{e.stopPropagation();const ouvre=$('mt').hidden;$('mt').hidden=!ouvre;$('tombe').setAttribute('aria-expanded',String(ouvre))};
+$('tombe').onclick=e=>{e.stopPropagation();fermeMg();const ouvre=$('mt').hidden;$('mt').hidden=!ouvre;$('tombe').setAttribute('aria-expanded',String(ouvre))};
 $('mt').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setDead(b.dataset.m)};
-document.addEventListener('click',e=>{if(!$('mt').hidden&&!e.target.closest('#mt'))fermeMt()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mt').hidden){fermeMt();$('tombe').focus()}});
+$('gbtn').onclick=e=>{e.stopPropagation();fermeMt();const ouvre=$('mg').hidden;$('mg').hidden=!ouvre;$('gbtn').setAttribute('aria-expanded',String(ouvre))};
+$('mg').onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.dataset.reset)grp.clear();else if('g' in b.dataset){const k=b.dataset.g;grp.has(k)?grp.delete(k):grp.add(k)}else return;saveGrp();render()};
+document.addEventListener('click',e=>{if(!$('mt').hidden&&!e.target.closest('#mt'))fermeMt();if(!$('mg').hidden&&!e.target.closest('#mg'))fermeMg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('mt').hidden){fermeMt();$('tombe').focus()}if(!$('mg').hidden){fermeMg();$('gbtn').focus()}}});
 $('cal').onclick=e=>{if(e.target.closest('.tuile-wrap,[data-ask]'))return onTuile(e);const b=e.target.closest('button'),c=e.target.closest('[data-day]');
   if(b&&b.id==='cprev'){cal.setMonth(cal.getMonth()-1);calSel=null}else if(b&&b.id==='cnext'){cal.setMonth(cal.getMonth()+1);calSel=null}else if(c)calSel=+c.dataset.day;else return;renderCal();if(c){const f=$('cal').querySelector('.cal-fiches');if(f)f.scrollIntoView({behavior:'smooth',block:'nearest'})}};
 
@@ -215,7 +228,8 @@ async function badgeAdmin(){if(!me||!me.isAdmin)return;const r=await sb.from('de
   $('adminlink').textContent=n?`MODE ADMINISTRATEUR (${n})`:'MODE ADMINISTRATEUR';
   $('adminlink').classList.toggle('alerte',n>0);$('vopt').classList.toggle('alerte',n>0)}
 function flip(w){const on=w.classList.toggle('retournee');on?flipped.add(w.dataset.id):flipped.delete(w.dataset.id);if(typeof sonJouer==='function')sonJouer(on&&w.classList.contains('aujourdhui')?'tada':'clic',on?1:-1)}
-const onTuile=e=>{const b=e.target.closest('[data-ask]');
+const onTuile=e=>{if(e.target.id==='gres'){grp.clear();saveGrp();render();return}
+  const b=e.target.closest('[data-ask]');
   if(b){const p=people.find(x=>x.id===b.dataset.ask);askFor=p;
     $('ctype').value='correction';$('cperson').innerHTML=`<option value="${p.id}">${esc(nomAff(p))}</option>`;$('cperson').value=p.id;
     $('msgtxt').value='';toggleFields();$('dlg').showModal();return}

@@ -143,9 +143,9 @@ dialog#dlgaide[open]{display:flex;flex-direction:column;max-height:85vh}
 .onglets .droite{margin-left:auto}
 .recherche{flex:1 1 0;min-width:0;position:relative;margin:0 4px}
 .recherche[hidden]{display:none}
-.recherche input[type=search]{width:100%;text-align:center;padding:8px 38px 8px 10px}
+.recherche input[type=search]{width:100%;text-align:center;padding:8px 72px 8px 10px}
 .tombe{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-width:0;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;font-size:1.15rem;line-height:1;opacity:.45;filter:grayscale(1);cursor:pointer;transition:opacity .15s,background-color .15s}
-.tombe:hover{opacity:.8}
+.tombe:hover{opacity:.8}.groupes-btn{right:36px}.menu-tombe .gp{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);margin-right:10px;vertical-align:-1px;box-sizing:border-box}
 .tombe.actif{opacity:1;filter:none;background:color-mix(in srgb,var(--acc) 22%,var(--card));border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .menu-tombe{position:absolute;right:0;top:calc(100% + 6px);z-index:6;min-width:190px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-hover)}
 .menu-tombe button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:none;font-weight:600}
@@ -239,8 +239,8 @@ details.demandes #reqs{padding:4px 12px 12px}
 main{padding:10px 12px}
 .tuile-wrap{margin:8px 0}
 .onglets{gap:4px}.onglets button{padding:7px 8px;font-size:.88rem}
-.recherche{margin:0}.recherche input[type=search]{padding:7px 28px 7px 6px}
-.tombe{right:1px;width:26px}
+.recherche{margin:0}.recherche input[type=search]{padding:7px 56px 7px 6px}
+.tombe{right:1px;width:26px}.groupes-btn{right:29px}
 .recto-gauche{padding:8px 10px 8px 12px}
 .entete-recto{gap:6px}
 .icone{font-size:1.35rem}
